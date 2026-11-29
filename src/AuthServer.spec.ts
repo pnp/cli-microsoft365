@@ -56,7 +56,7 @@ describe('AuthServer', () => {
     }
   });
 
-  it('opens a v2 authorize URL with scopes instead of a v1 resource parameter', (done) => {
+  it('opens an OAuth2 v2 authorize URL with scopes', (done) => {
     setTimeout(() => {
       try {
         assert(openStub.called, 'browserUtil.open should be called');
@@ -64,7 +64,7 @@ describe('AuthServer', () => {
         assert(url.includes('/oauth2/v2.0/authorize?'), `expected v2 authorize URL, got ${url}`);
         assert(url.includes('scope='), `expected scope parameter, got ${url}`);
         assert(url.includes(encodeURIComponent(`${auth.defaultResource}/.default`)), `expected resource/.default scope, got ${url}`);
-        assert(!url.includes('&resource=') && !url.includes('?resource='), `v1 resource parameter must not be present: ${url}`);
+        assert(!/[?&]resource=/.test(url), `resource query parameter must not be present: ${url}`);
         done();
       }
       catch (err) {
