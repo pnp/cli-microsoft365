@@ -40,7 +40,12 @@ export class AuthServer {
     const requestState = Math.random().toString(16).substring(2, 22);
     const address = this.httpServer.address() as AddressInfo;
     this.generatedServerUrl = `http://localhost:${address.port}`;
-    const url = `${Auth.getEndpointForResource('https://login.microsoftonline.com', this.connection.cloudType)}/${this.connection.tenant}/oauth2/authorize?response_type=code&client_id=${this.connection.appId}&redirect_uri=${this.generatedServerUrl}&state=${requestState}&resource=${this.resource}&prompt=select_account`;
+    // Use the v2 authorize endpoint with scopes so the auth code can be redeemed
+    // via MSAL acquireTokenByCode (v2 token endpoint). The legacy v1 URL with
+    // resource= fails personal Microsoft accounts with AADSTS500202.
+    const scope = encodeURIComponent(`${this.resource}/.default openid profile offline_access`);
+    const redirectUri = encodeURIComponent(this.generatedServerUrl);
+    const url = `${Auth.getEndpointForResource('https://login.microsoftonline.com', this.connection.cloudType)}/${this.connection.tenant}/oauth2/v2.0/authorize?response_type=code&client_id=${this.connection.appId}&redirect_uri=${redirectUri}&state=${requestState}&scope=${scope}&prompt=select_account`;
     if (this.debug) {
       await this.logger.logToStderr('Redirect URL:');
       await this.logger.logToStderr(url);

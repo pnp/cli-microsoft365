@@ -56,6 +56,23 @@ describe('AuthServer', () => {
     }
   });
 
+  it('opens a v2 authorize URL with scopes instead of a v1 resource parameter', (done) => {
+    setTimeout(() => {
+      try {
+        assert(openStub.called, 'browserUtil.open should be called');
+        const url = openStub.args[0][0] as string;
+        assert(url.includes('/oauth2/v2.0/authorize?'), `expected v2 authorize URL, got ${url}`);
+        assert(url.includes('scope='), `expected scope parameter, got ${url}`);
+        assert(url.includes(encodeURIComponent(`${auth.defaultResource}/.default`)), `expected resource/.default scope, got ${url}`);
+        assert(!url.includes('&resource=') && !url.includes('?resource='), `v1 resource parameter must not be present: ${url}`);
+        done();
+      }
+      catch (err) {
+        done(err);
+      }
+    }, 10);
+  });
+
   it('successfully returns an auth code', (done) => {
     const server = authServer.server;
 
