@@ -1,12 +1,12 @@
 {
   "name": "@pnp/cli-microsoft365",
-  "version": "12.1.0",
+  "version": "12.2.0",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@pnp/cli-microsoft365",
-      "version": "12.1.0",
+      "version": "12.2.0",
       "license": "MIT",
       "dependencies": {
         "@azure/msal-common": "^16.16.2",
