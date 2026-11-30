@@ -74,6 +74,15 @@ const sidebars: SidebarsConfig = {
           id: 'cmd/cli/cli-issue'
         },
         {
+          accesstoken: [
+            {
+              type: 'doc',
+              label: 'accesstoken refresh',
+              id: 'cmd/cli/accesstoken/accesstoken-refresh'
+            }
+          ]
+        },
+        {
           app: [
             {
               type: 'doc',
