@@ -20,6 +20,8 @@ m365 cli app reconsent [options]
 
 This command will add all missing scopes used in CLI for Microsoft 365 to your current app registration. It will only add missing scopes and won't remove any scopes that are already present in the app registration.
 
+After granting consent to the updated scopes in Microsoft Entra ID, run [`m365 cli accesstoken refresh`](../accesstoken/accesstoken-refresh.mdx) to refresh your cached access tokens so they include the newly consented scopes.
+
 ## Examples
 
 Consent all permission scopes used in CLI for Microsoft 365 to the current app registration
