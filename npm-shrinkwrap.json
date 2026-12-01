@@ -9,11 +9,12 @@
       "version": "12.2.0",
       "license": "MIT",
       "dependencies": {
-        "@azure/msal-common": "^16.16.2",
-        "@azure/msal-node": "^7.2.2",
-        "@inquirer/confirm": "^6.4.0",
-        "@inquirer/input": "^5.2.0",
-        "@inquirer/select": "^5.3.0",
+        "@azure/msal-common": "^16.17.0",
+        "@azure/msal-node": "^7.2.3",
+        "@azure/msal-node-extensions": "5.6.3",
+        "@inquirer/confirm": "^6.4.1",
+        "@inquirer/input": "^5.2.1",
+        "@inquirer/select": "^5.3.1",
         "@xmldom/xmldom": "^0.9.12",
         "adaptive-expressions": "^4.23.3",
         "adaptivecards": "^3.0.6",
@@ -28,7 +29,7 @@
         "easy-table": "^1.2.0",
         "jmespath": "^0.16.0",
         "json-to-ast": "^2.1.0",
-        "node-forge": "^1.4.3",
+        "node-forge": "^1.4.4",
         "omelette": "^0.4.17",
         "open": "^11.0.4",
         "proper-lockfile": "^4.1.2",
@@ -66,7 +67,7 @@
         "@types/update-notifier": "^6.0.9",
         "@types/uuid": "^10.0.0",
         "@types/yargs-parser": "^21.0.3",
-        "@typescript-eslint/eslint-plugin": "^8.72.2",
+        "@typescript-eslint/eslint-plugin": "^8.74.0",
         "@typescript-eslint/parser": "^8.72.2",
         "c8": "^12.0.0",
         "eslint": "^10.15.0",
@@ -79,7 +80,7 @@
         "typescript-native": "npm:typescript@^7.0.2"
       },
       "optionalDependencies": {
-        "@azure/msal-node-extensions": "^5.6.2"
+        "@azure/msal-node-extensions": "^5.6.3"
       }
     },
     "node_modules/@actions/core": {
@@ -114,21 +115,21 @@
       "license": "MIT"
     },
     "node_modules/@azure/msal-common": {
-      "version": "16.16.2",
-      "resolved": "https://registry.npmjs.org/@azure/msal-common/-/msal-common-16.16.2.tgz",
-      "integrity": "sha512-IVoPgAup0hnpzwC8esxPxrrnDDVe0n3mmK+UU3JRmKWySKxBQrl+a30tTP3okmJ9Wc7dh+IgoNaUXkCxb2DBSg==",
+      "version": "16.17.0",
+      "resolved": "https://registry.npmjs.org/@azure/msal-common/-/msal-common-16.17.0.tgz",
+      "integrity": "sha512-rNvtEm7Axzj18neIk0C8kjr1ZXbJsHkWDqGedCfOiLVBjSCxWBcbJ26/I7g9owoeGKUoyrOgs73cIk7WxLd9qA==",
       "license": "MIT",
       "engines": {
         "node": ">=0.8.0"
       }
     },
     "node_modules/@azure/msal-node": {
-      "version": "7.2.2",
-      "resolved": "https://registry.npmjs.org/@azure/msal-node/-/msal-node-7.2.2.tgz",
-      "integrity": "sha512-MjsAHC+KUSXYYC8P57lVXy5IgSeO+PraXzLLHZI6hcX7nx/hCokY6gTPm2JcKLI3W88mu7ozjObBVGKExZUhww==",
+      "version": "7.2.3",
+      "resolved": "https://registry.npmjs.org/@azure/msal-node/-/msal-node-7.2.3.tgz",
+      "integrity": "sha512-eRIo5XuQAJrubo4514gEnmREKI35045LItjucOEK/YNQYj3LhEpYEbBdqjlu/wmd9Rcqp2c3GJ4ynFoEqby3sg==",
       "license": "MIT",
       "dependencies": {
-        "@azure/msal-common": "16.16.2",
+        "@azure/msal-common": "16.17.0",
         "jsonwebtoken": "^9.0.0"
       },
       "engines": {
@@ -136,14 +137,14 @@
       }
     },
     "node_modules/@azure/msal-node-extensions": {
-      "version": "5.6.2",
-      "resolved": "https://registry.npmjs.org/@azure/msal-node-extensions/-/msal-node-extensions-5.6.2.tgz",
-      "integrity": "sha512-ZvkRzP5Lo0IebkZ8o+bP9mKohQ+6oDu/bbP3cCILOSiXKF7l6ZcHQMBgJV8QLOGFrOyKTfp9wdM8S4/sNkrdUw==",
+      "version": "5.6.3",
+      "resolved": "https://registry.npmjs.org/@azure/msal-node-extensions/-/msal-node-extensions-5.6.3.tgz",
+      "integrity": "sha512-5xTPmiVu5bjZrC9KJXSLjpQuhIRubQ0uCqYC2KyK8G/Y4Hs6cBeCWWFy4Vm1Av+YSTD8Uy1hkIns5PlMgMMvEg==",
       "hasInstallScript": true,
       "license": "MIT",
       "optional": true,
       "dependencies": {
-        "@azure/msal-common": "16.16.2",
+        "@azure/msal-common": "16.17.0",
         "@azure/msal-node-runtime": "^0.20.0",
         "keytar": "^7.8.0"
       },
@@ -402,25 +403,25 @@
       }
     },
     "node_modules/@inquirer/ansi": {
-      "version": "2.1.0",
-      "resolved": "https://registry.npmjs.org/@inquirer/ansi/-/ansi-2.1.0.tgz",
-      "integrity": "sha512-63GU5AD9KhNbWM0jlhHoMJTEFck2upFOPxHlnCKf3xYTV3rjTUUQfodihmTnfYQzMLS29oy8lK/gA1eJgu4bhA==",
+      "version": "2.1.1",
+      "resolved": "https://registry.npmjs.org/@inquirer/ansi/-/ansi-2.1.1.tgz",
+      "integrity": "sha512-WwCc5T9554vU/M3W6mztOJvZK/5RgMwQsGlSZSZpKA/H2IfsTWIPdn1WiS8+HHjhe3H0IsmQCXUlDbvGM6vvuA==",
       "license": "MIT",
       "engines": {
-        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
       }
     },
     "node_modules/@inquirer/confirm": {
-      "version": "6.4.0",
-      "resolved": "https://registry.npmjs.org/@inquirer/confirm/-/confirm-6.4.0.tgz",
-      "integrity": "sha512-+DCZxrOF01Q/1SzTQkgycAQPS/Jf+Yol0h1P/MVmopukTsxGOu1h/LKqf30y0eHKFZYYrgUMVhGDhEbPmSPi9A==",
+      "version": "6.4.1",
+      "resolved": "https://registry.npmjs.org/@inquirer/confirm/-/confirm-6.4.1.tgz",
+      "integrity": "sha512-ZLvGnS/+OtditM3RxULWDI3FVl3lR8mvh1ljZ8GCK8XKyfjI6Fq+ni6/2gbbH6n3gj6tinfNbE3QPplZ/xNVtQ==",
       "license": "MIT",
       "dependencies": {
-        "@inquirer/core": "^12.1.0",
-        "@inquirer/type": "4.3.0"
+        "@inquirer/core": "^12.1.1",
+        "@inquirer/type": "4.3.1"
       },
       "engines": {
-        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
       },
       "peerDependencies": {
         "@types/node": ">=18"
@@ -432,21 +433,22 @@
       }
     },
     "node_modules/@inquirer/core": {
-      "version": "12.1.0",
-      "resolved": "https://registry.npmjs.org/@inquirer/core/-/core-12.1.0.tgz",
-      "integrity": "sha512-6H7usRWw4Gdjgpaem10CA5MfZ/xoYPGyInriR1Xubqjv+SVo8LIJ1erpFxW5JgCza6VZVZiKLTko7RtUU3AQMg==",
+      "version": "12.1.1",
+      "resolved": "https://registry.npmjs.org/@inquirer/core/-/core-12.1.1.tgz",
+      "integrity": "sha512-JrVSjoB/+B4le+A/0GyZGv/oIK30KgGNUA0eVtEMNQLUmdpizfyXM0zglUZnwTtHLjpKGRlU/q6Iv5z2GYQw9w==",
       "license": "MIT",
       "dependencies": {
-        "@inquirer/ansi": "^2.1.0",
-        "@inquirer/figures": "^2.1.0",
-        "@inquirer/type": "4.3.0",
+        "@inquirer/ansi": "^2.1.1",
+        "@inquirer/figures": "^2.1.1",
+        "@inquirer/type": "4.3.1",
         "cli-width": "^4.1.0",
+        "fast-string-width": "^3.0.2",
         "fast-wrap-ansi": "^0.2.0",
-        "mute-stream": "^4.0.0",
+        "mute-stream": "^3.0.0",
         "signal-exit": "^4.1.0"
       },
       "engines": {
-        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
       },
       "peerDependencies": {
         "@types/node": ">=18"
@@ -458,25 +460,25 @@
       }
     },
     "node_modules/@inquirer/figures": {
-      "version": "2.1.0",
-      "resolved": "https://registry.npmjs.org/@inquirer/figures/-/figures-2.1.0.tgz",
-      "integrity": "sha512-CR9u2PME23jxy2SOyTb117efwAAPm98Zr+LoWI+PiQ55D6U8Yeu/HyFTxwytKhPa6oxAGzdsm2Kg7oLS6B9z8w==",
+      "version": "2.1.1",
+      "resolved": "https://registry.npmjs.org/@inquirer/figures/-/figures-2.1.1.tgz",
+      "integrity": "sha512-63AOoKi9Wlsd1G+X5dKRg15GzN/WIEf0VghxHkcVn9JswideMlwq40qJMAO3II6JyhpDZPmi3CmVKjwOSYBAmA==",
       "license": "MIT",
       "engines": {
-        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
       }
     },
     "node_modules/@inquirer/input": {
-      "version": "5.2.0",
-      "resolved": "https://registry.npmjs.org/@inquirer/input/-/input-5.2.0.tgz",
-      "integrity": "sha512-sIUPnN2X7M+7dq3RUd+e9QRacYnM+6B+kSucwQgj5VC5Eo/f+CIr2NyPBumxsViI+wzfokkgop/3x3KfHxNyJw==",
+      "version": "5.2.1",
+      "resolved": "https://registry.npmjs.org/@inquirer/input/-/input-5.2.1.tgz",
+      "integrity": "sha512-HvxWvTZ+Yn7Ad0HJ6C4ajlLWL+cEIPMPjwkcqythTxu4nxwvFSNkEpBQJbnhSW3zbEi0JQ84I93CRsCz9P/opw==",
       "license": "MIT",
       "dependencies": {
-        "@inquirer/core": "^12.1.0",
-        "@inquirer/type": "4.3.0"
+        "@inquirer/core": "^12.1.1",
+        "@inquirer/type": "4.3.1"
       },
       "engines": {
-        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
       },
       "peerDependencies": {
         "@types/node": ">=18"
@@ -488,18 +490,18 @@
       }
     },
     "node_modules/@inquirer/select": {
-      "version": "5.3.0",
-      "resolved": "https://registry.npmjs.org/@inquirer/select/-/select-5.3.0.tgz",
-      "integrity": "sha512-Fmgfl0qjqCQo+/tjQpgnRXKh5N7/VpYcJh+AlYU2eHmHZLMGUBDzo+Gwc2ODzWJfXNRZmgaMhz4qULcO/C/rXg==",
+      "version": "5.3.1",
+      "resolved": "https://registry.npmjs.org/@inquirer/select/-/select-5.3.1.tgz",
+      "integrity": "sha512-V5LBhmayDvTJwcY0ADCyikptINrzSr+SIsoflkWovVTJ3qETyVhyX96hfFgy80jK8YaUe/wjTb9to3oPaw5VyQ==",
       "license": "MIT",
       "dependencies": {
-        "@inquirer/ansi": "^2.1.0",
-        "@inquirer/core": "^12.1.0",
-        "@inquirer/figures": "^2.1.0",
-        "@inquirer/type": "4.3.0"
+        "@inquirer/ansi": "^2.1.1",
+        "@inquirer/core": "^12.1.1",
+        "@inquirer/figures": "^2.1.1",
+        "@inquirer/type": "4.3.1"
       },
       "engines": {
-        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
       },
       "peerDependencies": {
         "@types/node": ">=18"
@@ -511,12 +513,12 @@
       }
     },
     "node_modules/@inquirer/type": {
-      "version": "4.3.0",
-      "resolved": "https://registry.npmjs.org/@inquirer/type/-/type-4.3.0.tgz",
-      "integrity": "sha512-/IA8q2nyjgyl0NGSjqiRXB8gh3We7Pzx9C0c+6Zoolu905jFc79anerrUG7+n65+qs310DRK43yi2WDI8nY59A==",
+      "version": "4.3.1",
+      "resolved": "https://registry.npmjs.org/@inquirer/type/-/type-4.3.1.tgz",
+      "integrity": "sha512-WzfM7UPG5F8fhKPey5pTkAZQrGcGjOHbm6YLotuDdiuAkXEHiHSZh59yNeZs4RyrMHcZEZrl+GOcuLzzfLKJqg==",
       "license": "MIT",
       "engines": {
-        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
       },
       "peerDependencies": {
         "@types/node": ">=18"
@@ -859,17 +861,17 @@
       "license": "MIT"
     },
     "node_modules/@typescript-eslint/eslint-plugin": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.72.2.tgz",
-      "integrity": "sha512-222PKFXKihmFpi/pS5njoBgdAqsPhj2/GBmFbrNw8Tq8gEG9Sv+kSlKFy4u2q+mJv9ZzJgM2Gkv/bUzRZwZw5g==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.74.0.tgz",
+      "integrity": "sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
         "@eslint-community/regexpp": "^4.12.2",
-        "@typescript-eslint/scope-manager": "8.72.2",
-        "@typescript-eslint/type-utils": "8.72.2",
-        "@typescript-eslint/utils": "8.72.2",
-        "@typescript-eslint/visitor-keys": "8.72.2",
+        "@typescript-eslint/scope-manager": "8.74.0",
+        "@typescript-eslint/type-utils": "8.74.0",
+        "@typescript-eslint/utils": "8.74.0",
+        "@typescript-eslint/visitor-keys": "8.74.0",
         "ignore": "^7.0.5",
         "natural-compare": "^1.4.0",
         "ts-api-utils": "^2.5.0"
@@ -882,22 +884,22 @@
         "url": "https://opencollective.com/typescript-eslint"
       },
       "peerDependencies": {
-        "@typescript-eslint/parser": "^8.72.2",
+        "@typescript-eslint/parser": "^8.74.0",
         "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
         "typescript": ">=4.8.4 <6.1.0"
       }
     },
     "node_modules/@typescript-eslint/parser": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.72.2.tgz",
-      "integrity": "sha512-llP+T1YuJOLlxEciP6OyQGtz5SMxyn+9LA2BvZw5RmToGVa1y4beEDVQL6Gje7T5WFYh19WREjDCN9Ev4gm5AA==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.74.0.tgz",
+      "integrity": "sha512-ecr8AYdig7avVkxaHdQvxHnIJ/mOyliO4Gv/uWF8q69vBew/z3sexqBwHUZX5Vql+Ns0w4sH6gBLkICGbOvJkA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/scope-manager": "8.72.2",
-        "@typescript-eslint/types": "8.72.2",
-        "@typescript-eslint/typescript-estree": "8.72.2",
-        "@typescript-eslint/visitor-keys": "8.72.2",
+        "@typescript-eslint/scope-manager": "8.74.0",
+        "@typescript-eslint/types": "8.74.0",
+        "@typescript-eslint/typescript-estree": "8.74.0",
+        "@typescript-eslint/visitor-keys": "8.74.0",
         "debug": "^4.4.3"
       },
       "engines": {
@@ -913,14 +915,14 @@
       }
     },
     "node_modules/@typescript-eslint/project-service": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.72.2.tgz",
-      "integrity": "sha512-6y5dLTZdHhI8Eh3yIQ/bfQhRKwn5e+TpJj64o18Cngc0iW/BCrVvrr6zGYqXPnYH31u6YXAYiFh0+qxX5mybJw==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.74.0.tgz",
+      "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/tsconfig-utils": "^8.72.2",
-        "@typescript-eslint/types": "^8.72.2",
+        "@typescript-eslint/tsconfig-utils": "^8.74.0",
+        "@typescript-eslint/types": "^8.74.0",
         "debug": "^4.4.3"
       },
       "engines": {
@@ -935,14 +937,14 @@
       }
     },
     "node_modules/@typescript-eslint/scope-manager": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.72.2.tgz",
-      "integrity": "sha512-iIoMJ6/8c1/QpFNyFjU0d1YzPco4MsZjQw0k3V+vfzNWAFmUmvhlyMoYEoYYDQZXc+J6Gi1X5XcxlzW2taIIGQ==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.74.0.tgz",
+      "integrity": "sha512-kpOdpu4CpWN5U38ox3f727DwWRBtUAVhyUJtqTBYe5gf2wYoxac7PgKP14txrxN7ICVtcjlLdzjqfRgpSnDKvQ==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/types": "8.72.2",
-        "@typescript-eslint/visitor-keys": "8.72.2"
+        "@typescript-eslint/types": "8.74.0",
+        "@typescript-eslint/visitor-keys": "8.74.0"
       },
       "engines": {
         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -953,9 +955,9 @@
       }
     },
     "node_modules/@typescript-eslint/tsconfig-utils": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.72.2.tgz",
-      "integrity": "sha512-+h3iCgZXuTNtoLXcnnjP12ZUHLMqoUcIHPfQrFEXTUqvb9dF8QK9b5nv5VtSo5fLkdHuks8ehbTzZj3rImAm9w==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.74.0.tgz",
+      "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -970,15 +972,15 @@
       }
     },
     "node_modules/@typescript-eslint/type-utils": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.72.2.tgz",
-      "integrity": "sha512-STfkR38qIdhfkLpgtXnUjAzsNy4xouqiBO0lrVc/Wpk9Kem5/aHXUx1J8dGC16zpdYN1+yc2ILQ28er1kXX7ag==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.74.0.tgz",
+      "integrity": "sha512-CV3Y3la8l3F9ANfxcfpgSSiQgJTe4IeLEoZV4O/gcW86Ugp8X6SKiQ0vm+QegXaRIbbDMokZZSF3A1CgiU/kPw==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/types": "8.72.2",
-        "@typescript-eslint/typescript-estree": "8.72.2",
-        "@typescript-eslint/utils": "8.72.2",
+        "@typescript-eslint/types": "8.74.0",
+        "@typescript-eslint/typescript-estree": "8.74.0",
+        "@typescript-eslint/utils": "8.74.0",
         "debug": "^4.4.3",
         "ts-api-utils": "^2.5.0"
       },
@@ -995,9 +997,9 @@
       }
     },
     "node_modules/@typescript-eslint/types": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.72.2.tgz",
-      "integrity": "sha512-Xfn37OLZx03+PCU7qWx9DTv2FCRh1E6fk2+wONeNY15HXIwtcwuveaSwVpGAUptkNmPQegRxW5JyRel9T7wrog==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz",
+      "integrity": "sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -1009,18 +1011,18 @@
       }
     },
     "node_modules/@typescript-eslint/typescript-estree": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.72.2.tgz",
-      "integrity": "sha512-pQEGqIK/cqEvKivVWaFLYpe7XYejFxfuAOi4mu1oAWFvIo36aRHI9esRFTUxcIy/z8N482RJyH+LpZB0ZIU7Ow==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
+      "integrity": "sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/project-service": "8.72.2",
-        "@typescript-eslint/tsconfig-utils": "8.72.2",
-        "@typescript-eslint/types": "8.72.2",
-        "@typescript-eslint/visitor-keys": "8.72.2",
+        "@typescript-eslint/project-service": "8.74.0",
+        "@typescript-eslint/tsconfig-utils": "8.74.0",
+        "@typescript-eslint/types": "8.74.0",
+        "@typescript-eslint/visitor-keys": "8.74.0",
         "debug": "^4.4.3",
-        "minimatch": "^10.2.2",
+        "minimatch": "^11.0.1",
         "semver": "^7.7.3",
         "tinyglobby": "^0.2.15",
         "ts-api-utils": "^2.5.0"
@@ -1033,20 +1035,43 @@
         "url": "https://opencollective.com/typescript-eslint"
       },
       "peerDependencies": {
+        "@typescript/native": "npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev",
         "typescript": ">=4.8.4 <6.1.0"
+      },
+      "peerDependenciesMeta": {
+        "@typescript/native": {
+          "optional": true
+        }
+      }
+    },
+    "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch": {
+      "version": "11.0.9",
+      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
+      "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==",
+      "dev": true,
+      "license": "BlueOak-1.0.0",
+      "dependencies": {
+        "@isaacs/nonrecursive-glob-match": "^1.1.0",
+        "brace-expansion": "^5.0.12"
+      },
+      "engines": {
+        "node": "20 || >=22"
+      },
+      "funding": {
+        "url": "https://github.com/sponsors/isaacs"
       }
     },
     "node_modules/@typescript-eslint/utils": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.72.2.tgz",
-      "integrity": "sha512-hv3eRYbpPbbpezuax1EfGrzpa3C4ySgNZkPUkLOWOAjU8HsOKowEDAr8C7nsNl1C+SBSKDpvno6VKHnlhvp9iA==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.74.0.tgz",
+      "integrity": "sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
         "@eslint-community/eslint-utils": "^4.9.1",
-        "@typescript-eslint/scope-manager": "8.72.2",
-        "@typescript-eslint/types": "8.72.2",
-        "@typescript-eslint/typescript-estree": "8.72.2"
+        "@typescript-eslint/scope-manager": "8.74.0",
+        "@typescript-eslint/types": "8.74.0",
+        "@typescript-eslint/typescript-estree": "8.74.0"
       },
       "engines": {
         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -1061,13 +1086,13 @@
       }
     },
     "node_modules/@typescript-eslint/visitor-keys": {
-      "version": "8.72.2",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.72.2.tgz",
-      "integrity": "sha512-NAGrjn0Pitjqzq/GkgMC4kBYm233PQ8GffyQ9+kTA3AlNQYEzOf25EIM02BAHZv5FRJSpHpJk+OGUxVkOB93GQ==",
+      "version": "8.74.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.74.0.tgz",
+      "integrity": "sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/types": "8.72.2",
+        "@typescript-eslint/types": "8.74.0",
         "eslint-visitor-keys": "^5.0.0"
       },
       "engines": {
@@ -3936,12 +3961,12 @@
       "license": "MIT"
     },
     "node_modules/mute-stream": {
-      "version": "4.0.0",
-      "resolved": "https://registry.npmjs.org/mute-stream/-/mute-stream-4.0.0.tgz",
-      "integrity": "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg==",
+      "version": "3.0.0",
+      "resolved": "https://registry.npmjs.org/mute-stream/-/mute-stream-3.0.0.tgz",
+      "integrity": "sha512-dkEJPVvun4FryqBmZ5KhDo0K9iDXAwn08tMLDinNdRBNPcYEDiWYysLcc6k3mjTMlbP9KyylvRpd4wFtwrT9rw==",
       "license": "ISC",
       "engines": {
-        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        "node": "^20.17.0 || >=22.9.0"
       }
     },
     "node_modules/napi-build-utils": {
@@ -3977,9 +4002,9 @@
       "optional": true
     },
     "node_modules/node-forge": {
-      "version": "1.4.3",
-      "resolved": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.3.tgz",
-      "integrity": "sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==",
+      "version": "1.4.4",
+      "resolved": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.4.tgz",
+      "integrity": "sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==",
       "license": "(BSD-3-Clause OR GPL-2.0)",
       "engines": {
         "node": ">= 6.13.0"
