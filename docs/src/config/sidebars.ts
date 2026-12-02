@@ -3316,6 +3316,11 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: 'doc',
+              label: 'list sharinglink list',
+              id: 'cmd/spo/list/list-sharinglink-list'
+            },
+            {
+              type: 'doc',
               label: 'list sitescript get',
               id: 'cmd/spo/list/list-sitescript-get'
             },

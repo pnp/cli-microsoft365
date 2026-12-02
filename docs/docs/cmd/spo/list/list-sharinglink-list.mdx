@@ -1,0 +1,140 @@
+import Global from '../../_global.mdx';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# spo list sharinglink list
+
+Lists all sharing links across a SharePoint document library
+
+## Usage
+
+```sh
+m365 spo list sharinglink list [options]
+```
+
+## Options
+
+```md definition-list
+`-u, --webUrl <webUrl>`
+: URL of the site where the document library is located.
+
+`-i, --listId [listId]`
+: ID of the document library. Specify either `listId`, `listTitle`, or `listUrl`.
+
+`-t, --listTitle [listTitle]`
+: Title of the document library. Specify either `listId`, `listTitle`, or `listUrl`.
+
+`--listUrl [listUrl]`
+: Server-relative or site-relative URL of the document library. Specify either `listId`, `listTitle`, or `listUrl`.
+
+`-s, --scope [scope]`
+: Filter the results to sharing links of a given scope: `anonymous`, `users` or `organization`. By default all sharing links are listed.
+
+`--linkType [linkType]`
+: Filter the results to sharing links of a given type: `view`, `edit`, `review` or `embed`. By default all link types are listed.
+```
+
+<Global />
+
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions   |
+  |-----------------|---------------|
+  | Microsoft Graph | Files.Read    |
+  | SharePoint      | AllSites.Read |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions    |
+  |-----------------|----------------|
+  | Microsoft Graph | Files.Read.All |
+  | SharePoint      | Sites.Read.All |
+
+  </TabItem>
+</Tabs>
+
+## Examples
+
+List all sharing links in the _Documents_ library on a site, using the library title.
+
+```sh
+m365 spo list sharinglink list --webUrl "https://contoso.sharepoint.com/sites/Marketing" --listTitle "Documents"
+```
+
+List only anonymous sharing links in a library specified by its server-relative URL.
+
+```sh
+m365 spo list sharinglink list --webUrl "https://contoso.sharepoint.com/sites/Marketing" --listUrl "/sites/Marketing/Shared Documents" --scope anonymous
+```
+
+List only view-type sharing links in a library specified by its ID.
+
+```sh
+m365 spo list sharinglink list --webUrl "https://contoso.sharepoint.com/sites/Marketing" --listId "3ea5fe6a-5ecf-4c2c-a9db-8c48bdd2f4c3" --linkType view
+```
+
+## Response
+
+<Tabs>
+  <TabItem value="JSON">
+
+  ```json
+  [
+    {
+      "itemName": "report.docx",
+      "path": "/sites/Marketing/Shared Documents/report.docx",
+      "id": "2a021f54-90a2-4016-b3b3-5f34d2e7d932",
+      "roles": [
+        "read"
+      ],
+      "hasPassword": false,
+      "link": {
+        "scope": "anonymous",
+        "type": "view",
+        "webUrl": "https://contoso.sharepoint.com/:w:/s/Marketing/EY50lub3559MtRKfj2hrZqoBWnHOpGIcgi4gzw9XiWYJ-A",
+        "preventsDownload": false
+      }
+    }
+  ]
+  ```
+
+  </TabItem>
+  <TabItem value="Text">
+
+  ```text
+  itemName    path                                                   scope      type  webUrl
+  ----------  -----------------------------------------------------  ---------  ----  ---------------------------------------------------------------------------------------
+  report.docx /sites/Marketing/Shared Documents/report.docx         anonymous  view  https://contoso.sharepoint.com/:w:/s/Marketing/EY50lub3559MtRKfj2hrZqoBWnHOpGIcgi4gzw9XiWYJ-A
+  ```
+
+  </TabItem>
+  <TabItem value="CSV">
+
+  ```csv
+  itemName,path,scope,type,webUrl
+  report.docx,/sites/Marketing/Shared Documents/report.docx,anonymous,view,https://contoso.sharepoint.com/:w:/s/Marketing/EY50lub3559MtRKfj2hrZqoBWnHOpGIcgi4gzw9XiWYJ-A
+  ```
+
+  </TabItem>
+  <TabItem value="Markdown">
+
+  ```md
+  # spo list sharinglink list --webUrl "https://contoso.sharepoint.com/sites/Marketing" --listTitle "Documents"
+
+  Date: 12/2/2026
+
+  Property | Value
+  ---------|-------
+  itemName | report.docx
+  path | /sites/Marketing/Shared Documents/report.docx
+  scope | anonymous
+  type | view
+  webUrl | https://contoso.sharepoint.com/:w:/s/Marketing/EY50lub3559MtRKfj2hrZqoBWnHOpGIcgi4gzw9XiWYJ-A
+  ```
+
+  </TabItem>
+</Tabs>

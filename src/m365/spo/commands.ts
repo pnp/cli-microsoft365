@@ -166,6 +166,7 @@ export default {
   LIST_SENSITIVITYLABEL_ENSURE: `${prefix} list sensitivitylabel ensure`,
   LIST_SENSITIVITYLABEL_REMOVE: `${prefix} list sensitivitylabel remove`,
   LIST_SET: `${prefix} list set`,
+  LIST_SHARINGLINK_LIST: `${prefix} list sharinglink list`,
   LIST_SITESCRIPT_GET: `${prefix} list sitescript get`,
   LIST_VIEW_ADD: `${prefix} list view add`,
   LIST_VIEW_GET: `${prefix} list view get`,
