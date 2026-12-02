@@ -1,4 +1,6 @@
 import Global from '../../_global.mdx';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # spo web roleassignment list
 
@@ -29,44 +31,120 @@ m365 spo web roleassignment list --webUrl "https://contoso.sharepoint.com/sites/
 
 ## Response
 
-```json
-[
-  {
-    "Member": {
-      "Id": 3,
-      "IsHiddenInUI": false,
-      "LoginName": "Marketing Owners",
-      "Title": "Marketing Owners",
-      "PrincipalType": 8,
-      "AllowMembersEditMembership": false,
-      "AllowRequestToJoinLeave": false,
-      "AutoAcceptRequestToJoinLeave": false,
-      "Description": null,
-      "OnlyAllowMembersViewMembership": false,
-      "OwnerTitle": "Marketing Owners",
-      "RequestToJoinLeaveEmailSetting": ""
-    },
-    "RoleDefinitionBindings": [
-      {
-        "BasePermissions": {
-          "High": "2147483647",
-          "Low": "4294967295"
-        },
-        "Description": "Has full control.",
-        "Hidden": false,
-        "Id": 1073741829,
-        "Name": "Full Control",
-        "Order": 1,
-        "RoleTypeKind": 5
-      }
-    ],
-    "PrincipalId": 3
-  }
-]
-```
+<Tabs>
+  <TabItem value="JSON">
+
+  ```json
+  [
+    {
+      "Member": {
+        "Id": 3,
+        "IsHiddenInUI": false,
+        "LoginName": "Marketing Owners",
+        "Title": "Marketing Owners",
+        "PrincipalType": 8,
+        "AllowMembersEditMembership": false,
+        "AllowRequestToJoinLeave": false,
+        "AutoAcceptRequestToJoinLeave": false,
+        "Description": null,
+        "OnlyAllowMembersViewMembership": false,
+        "OwnerTitle": "Marketing Owners",
+        "RequestToJoinLeaveEmailSetting": ""
+      },
+      "RoleDefinitionBindings": [
+        {
+          "BasePermissions": {
+            "High": "2147483647",
+            "Low": "4294967295"
+          },
+          "Description": "Has full control.",
+          "Hidden": false,
+          "Id": 1073741829,
+          "Name": "Full Control",
+          "Order": 1,
+          "RoleTypeKind": 5,
+          "BasePermissionsValue": [
+            "ViewListItems",
+            "AddListItems",
+            "EditListItems",
+            "DeleteListItems",
+            "ApproveItems",
+            "OpenItems",
+            "ViewVersions",
+            "DeleteVersions",
+            "CancelCheckout",
+            "ManagePersonalViews",
+            "ManageLists",
+            "ViewFormPages",
+            "AnonymousSearchAccessList",
+            "Open",
+            "ViewPages",
+            "AddAndCustomizePages",
+            "ApplyThemeAndBorder",
+            "ApplyStyleSheets",
+            "ViewUsageData",
+            "CreateSSCSite",
+            "ManageSubwebs",
+            "CreateGroups",
+            "ManagePermissions",
+            "BrowseDirectories",
+            "BrowseUserInfo",
+            "AddDelPrivateWebParts",
+            "UpdatePersonalWebParts",
+            "ManageWeb",
+            "AnonymousSearchAccessWebLists",
+            "UseClientIntegration",
+            "UseRemoteAPIs",
+            "ManageAlerts",
+            "CreateAlerts",
+            "EditMyUserInfo",
+            "EnumeratePermissions"
+          ],
+          "RoleTypeKindValue": "Administrator"
+        }
+      ],
+      "PrincipalId": 3
+    }
+  ]
+  ```
+
+  </TabItem>
+  <TabItem value="Text">
+
+  ```text
+  PrincipalId  Member            RoleDefinitionBindings
+  -----------  ----------------  ----------------------
+  3            Marketing Owners  Full Control
+  ```
+
+  </TabItem>
+  <TabItem value="CSV">
+
+  ```csv
+  PrincipalId,Member,RoleDefinitionBindings
+  3,Marketing Owners,Full Control
+  ```
+
+  </TabItem>
+  <TabItem value="Markdown">
+
+  ```md
+  # spo web roleassignment list --webUrl "https://contoso.sharepoint.com/sites/Marketing"
+
+  Date: 12/2/2026
+
+  Property | Value
+  ---------|-------
+  PrincipalId | 3
+  Member | Marketing Owners
+  RoleDefinitionBindings | Full Control
+  ```
+
+  </TabItem>
+</Tabs>
 
 :::info
 
-You can also retrieve role assignments using the `--withPermissions` option of [spo web get](./web-get.mdx) if you need the full web properties alongside permissions in a single request.
+You can also retrieve role assignments using the `--withPermissions` option of [spo web get](./web-get.mdx) if you need the full web properties alongside permissions in a single command.
 
 :::

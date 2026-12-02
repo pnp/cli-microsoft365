@@ -165,6 +165,22 @@ describe(commands.WEB_ROLEASSIGNMENT_LIST, () => {
     assert.strictEqual(typeof result[0].RoleDefinitionBindings, 'string');
   });
 
+  it('returns nested member and binding objects when output is text and a query is supplied', async () => {
+    sinon.stub(request, 'get').callsFake(async (opts) => {
+      if (opts.url === `${webUrl}/_api/web/RoleAssignments?$expand=Member,RoleDefinitionBindings`) {
+        return roleAssignmentsResponse;
+      }
+      throw 'Invalid request';
+    });
+
+    await command.action(logger, { options: { webUrl, output: 'text', query: '[].Member.Title' } });
+    assert(loggerLogSpy.calledOnce);
+    const result = loggerLogSpy.firstCall.args[0];
+    assert.strictEqual(typeof result[0].Member, 'object', 'Member should be the full object when query is set');
+    assert.strictEqual(result[0].Member.Title, 'Marketing Owners');
+    assert.strictEqual(Array.isArray(result[0].RoleDefinitionBindings), true, 'RoleDefinitionBindings should be an array when query is set');
+  });
+
   it('outputs verbose logging', async () => {
     sinon.stub(request, 'get').resolves(roleAssignmentsResponse);
     const logToStderrSpy = sinon.spy(logger, 'logToStderr');
