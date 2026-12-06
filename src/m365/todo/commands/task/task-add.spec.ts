@@ -281,8 +281,88 @@ describe(commands.TASK_ADD, () => {
 
 
   it('fails validation with unknown options', () => {
-    const actual = commandOptionsSchema.safeParse({ unknownOption: 'value' });
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', unknownOption: 'value' });
     assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if title is not specified', () => {
+    const actual = commandOptionsSchema.safeParse({ listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if neither listId nor listName is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if both listId and listName are specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', listName: 'Tasks List' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('passes validation if only listId is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=' });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('passes validation if only listName is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listName: 'Tasks List' });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('fails validation when invalid bodyContentType is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', bodyContentType: 'invalid' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation when invalid importance is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', importance: 'invalid' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation when invalid dueDateTime is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', dueDateTime: 'invalid' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation when invalid reminderDateTime is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', reminderDateTime: 'invalid' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation when invalid completedDateTime is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', status: 'completed', completedDateTime: 'invalid' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation when invalid startDateTime is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', startDateTime: 'invalid' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation when invalid status is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', status: 'invalid' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation when completedDateTime is specified without status', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', completedDateTime: '2023-01-01T00:00:00Z' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation when completedDateTime is specified with status other than completed', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', status: 'inProgress', completedDateTime: '2023-01-01T00:00:00Z' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('passes validation when completedDateTime is specified with status completed', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', status: 'completed', completedDateTime: '2023-01-01T00:00:00Z' });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('passes validation when status is specified in different casing', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', status: 'NOTSTARTED' });
+    assert.strictEqual(actual.success, true);
   });
 
 });

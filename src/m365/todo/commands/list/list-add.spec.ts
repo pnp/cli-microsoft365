@@ -107,8 +107,18 @@ describe(commands.LIST_ADD, () => {
   });
 
   it('fails validation with unknown options', () => {
-    const actual = commandOptionsSchema.safeParse({ unknownOption: 'value' });
+    const actual = commandOptionsSchema.safeParse({ name: 'FooList', unknownOption: 'value' });
     assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if name is not specified', () => {
+    const actual = commandOptionsSchema.safeParse({});
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('passes validation if name is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ name: 'FooList' });
+    assert.strictEqual(actual.success, true);
   });
 
 });

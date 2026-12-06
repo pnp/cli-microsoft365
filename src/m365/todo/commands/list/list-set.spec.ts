@@ -193,7 +193,32 @@ describe(commands.LIST_SET, () => {
 
 
   it('fails validation with unknown options', () => {
-    const actual = commandOptionsSchema.safeParse({ unknownOption: 'value' });
+    const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3', newName: 'Bar', unknownOption: 'value' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if neither id nor name is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ newName: 'Bar' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if both id and name are specified', () => {
+    const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3', name: 'Foo', newName: 'Bar' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('passes validation if only id is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3', newName: 'Bar' });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('passes validation if only name is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ name: 'Foo', newName: 'Bar' });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('fails validation if newName is not specified', () => {
+    const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3' });
     assert.strictEqual(actual.success, false);
   });
 

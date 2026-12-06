@@ -4,30 +4,27 @@ import { globalOptionsZod } from '../../../../Command.js';
 import request, { CliRequestOptions } from '../../../../request.js';
 import { formatting } from '../../../../utils/formatting.js';
 import { validation } from '../../../../utils/validation.js';
+import { zod } from '../../../../utils/zod.js';
 import GraphDelegatedCommand from '../../../base/GraphDelegatedCommand.js';
 import commands from '../../commands.js';
 
 const allowedStatuses = ['notStarted', 'inProgress', 'completed', 'waitingOnOthers', 'deferred'] as const;
+const allowedBodyContentTypes = { text: 'text', html: 'html' } as const;
+const allowedImportances = { low: 'low', normal: 'normal', high: 'high' } as const;
 
 export const options = z.strictObject({
   ...globalOptionsZod.shape,
   id: z.string().alias('i'),
   title: z.string().optional().alias('t'),
-  status: z.string().refine(val => allowedStatuses.includes(val as typeof allowedStatuses[number]), {
-    message: `The value is not valid for status. Allowed values are ${allowedStatuses.join('|')}`
-  }).optional().alias('s'),
+  status: z.enum(allowedStatuses).optional().alias('s'),
   listName: z.string().optional(),
   listId: z.string().optional(),
   bodyContent: z.string().optional(),
-  bodyContentType: z.string().refine(val => ['text', 'html'].includes(val.toLowerCase()), {
-    message: 'The value is not valid for bodyContentType. Allowed values are text|html.'
-  }).optional(),
+  bodyContentType: zod.coercedEnum(allowedBodyContentTypes).optional(),
   dueDateTime: z.string().refine(val => validation.isValidISODateTime(val), {
     message: 'The value is not a valid ISO date string.'
   }).optional(),
-  importance: z.string().refine(val => ['low', 'normal', 'high'].includes(val.toLowerCase()), {
-    message: 'The value is not valid for importance. Allowed values are low|normal|high.'
-  }).optional(),
+  importance: zod.coercedEnum(allowedImportances).optional(),
   reminderDateTime: z.string().refine(val => validation.isValidISODateTime(val), {
     message: 'The value is not a valid ISO date string.'
   }).optional(),
@@ -132,13 +129,13 @@ class TodoTaskSetCommand extends GraphDelegatedCommand {
     }
 
     if (options.importance) {
-      requestBody.importance = options.importance.toLowerCase();
+      requestBody.importance = options.importance;
     }
 
     if (options.bodyContentType || options.bodyContent) {
       requestBody.body = {
         content: options.bodyContent,
-        contentType: options.bodyContentType?.toLowerCase() || 'text'
+        contentType: options.bodyContentType || 'text'
       };
     }
 

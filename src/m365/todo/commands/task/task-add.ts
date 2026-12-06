@@ -4,10 +4,13 @@ import { globalOptionsZod } from '../../../../Command.js';
 import request, { CliRequestOptions } from '../../../../request.js';
 import { formatting } from '../../../../utils/formatting.js';
 import { validation } from '../../../../utils/validation.js';
+import { zod } from '../../../../utils/zod.js';
 import GraphDelegatedCommand from '../../../base/GraphDelegatedCommand.js';
 import commands from '../../commands.js';
 
-const allowedStatuses = ['notStarted', 'inProgress', 'completed', 'waitingOnOthers', 'deferred'] as const;
+const allowedStatuses = { notStarted: 'notStarted', inProgress: 'inProgress', completed: 'completed', waitingOnOthers: 'waitingOnOthers', deferred: 'deferred' } as const;
+const allowedBodyContentTypes = { text: 'text', html: 'html' } as const;
+const allowedImportances = { low: 'low', normal: 'normal', high: 'high' } as const;
 
 export const options = z.strictObject({
   ...globalOptionsZod.shape,
@@ -15,15 +18,11 @@ export const options = z.strictObject({
   listName: z.string().optional(),
   listId: z.string().optional(),
   bodyContent: z.string().optional(),
-  bodyContentType: z.string().refine(val => ['text', 'html'].includes(val.toLowerCase()), {
-    message: 'The value is not valid for bodyContentType. Allowed values are text|html.'
-  }).optional(),
+  bodyContentType: zod.coercedEnum(allowedBodyContentTypes).optional(),
   dueDateTime: z.string().refine(val => validation.isValidISODateTime(val), {
     message: 'The value is not a valid ISO date string.'
   }).optional(),
-  importance: z.string().refine(val => ['low', 'normal', 'high'].includes(val.toLowerCase()), {
-    message: 'The value is not valid for importance. Allowed values are low|normal|high.'
-  }).optional(),
+  importance: zod.coercedEnum(allowedImportances).optional(),
   reminderDateTime: z.string().refine(val => validation.isValidISODateTime(val), {
     message: 'The value is not a valid ISO date string.'
   }).optional(),
@@ -34,9 +33,7 @@ export const options = z.strictObject({
   startDateTime: z.string().refine(val => validation.isValidISODateTime(val), {
     message: 'The value is not a valid datetime.'
   }).optional(),
-  status: z.string().refine(val => allowedStatuses.some(status => status.toLowerCase() === val.toLowerCase()), {
-    message: `The value is not valid for status. Valid values are ${allowedStatuses.join(', ')}`
-  }).optional()
+  status: zod.coercedEnum(allowedStatuses).optional()
 });
 
 declare type Options = z.infer<typeof options>;
@@ -62,10 +59,9 @@ class TodoTaskAddCommand extends GraphDelegatedCommand {
     return schema.refine(opts => [opts.listId, opts.listName].filter(x => x !== undefined).length === 1, {
       message: `Specify either 'listId' or 'listName', but not both.`,
       params: { customCode: 'optionSet', options: ['listId', 'listName'] }
-    }).refine(opts => !opts.completedDateTime || opts.status?.toLowerCase() === 'completed', {
+    }).refine(opts => !opts.completedDateTime || opts.status === 'completed', {
       message: 'The completedDateTime option can only be used when the status option is set to completed.',
-      path: ['completedDateTime'],
-      params: { customCode: 'required' }
+      path: ['completedDateTime']
     });
   }
 
@@ -75,7 +71,7 @@ class TodoTaskAddCommand extends GraphDelegatedCommand {
     try {
       const listId: string = await this.getTodoListId(args);
 
-      const status = args.options.status && allowedStatuses.find(x => x.toLowerCase() === args.options.status!.toLowerCase());
+      const status = args.options.status;
 
       const requestOptions: CliRequestOptions = {
         url: `${endpoint}/me/todo/lists/${listId}/tasks`,
@@ -87,9 +83,9 @@ class TodoTaskAddCommand extends GraphDelegatedCommand {
           title: args.options.title,
           body: {
             content: args.options.bodyContent,
-            contentType: args.options.bodyContentType?.toLowerCase() || 'text'
+            contentType: args.options.bodyContentType || 'text'
           },
-          importance: args.options.importance?.toLowerCase(),
+          importance: args.options.importance,
           dueDateTime: this.getDateTimeTimeZone(args.options.dueDateTime),
           reminderDateTime: this.getDateTimeTimeZone(args.options.reminderDateTime),
           categories: args.options.categories?.split(','),

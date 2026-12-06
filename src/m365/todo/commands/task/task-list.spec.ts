@@ -238,8 +238,28 @@ describe(commands.TASK_LIST, () => {
   });
 
   it('fails validation with unknown options', () => {
-    const actual = commandOptionsSchema.safeParse({ unknownOption: 'value' });
+    const actual = commandOptionsSchema.safeParse({ listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', unknownOption: 'value' });
     assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if neither listId nor listName is specified', () => {
+    const actual = commandOptionsSchema.safeParse({});
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if both listId and listName are specified', () => {
+    const actual = commandOptionsSchema.safeParse({ listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', listName: 'Tasks List' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('passes validation if only listId is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=' });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('passes validation if only listName is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ listName: 'Tasks List' });
+    assert.strictEqual(actual.success, true);
   });
 
 });
