@@ -23,7 +23,8 @@ describe('googleAnalytics', () => {
   it('sends command and option usage using Measurement Protocol', async () => {
     await googleAnalytics.trackEvent('spo file add', { output: 'json', debug: false }, {
       sessionId: 'session-id',
-      shell: 'zsh'
+      shell: 'zsh',
+      host: '/bin/zsh'
     });
 
     assert.strictEqual(axiosPostStub.callCount, 1);
@@ -35,6 +36,7 @@ describe('googleAnalytics', () => {
     assert.strictEqual(body.events[0].name, 'command_used');
     assert.strictEqual(body.events[0].params.command_name, 'spo file add');
     assert.strictEqual(body.events[0].params.shell, 'zsh');
+    assert.strictEqual(body.events[0].params.host, '/bin/zsh');
     assert.strictEqual(body.events[0].params.os, process.platform);
     assert.strictEqual(body.events[0].params.output, 'json');
     assert.strictEqual(body.events[0].params.debug, 'false');
@@ -56,7 +58,7 @@ describe('googleAnalytics', () => {
     (Configstore.prototype.get as sinon.SinonStub).returns(undefined);
     const setStub = sinon.stub(Configstore.prototype, 'set');
 
-    await googleAnalytics.trackEvent('help', {}, { sessionId: 'session-id', shell: 'zsh' });
+    await googleAnalytics.trackEvent('help', {}, { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' });
 
     assert(setStub.calledOnce);
     const args = setStub.firstCall.args as any[];
@@ -65,7 +67,7 @@ describe('googleAnalytics', () => {
   });
 
   it('omits undefined option properties', async () => {
-    await googleAnalytics.trackEvent('test command', { output: 'json', query: undefined }, { sessionId: 'session-id', shell: 'zsh' });
+    await googleAnalytics.trackEvent('test command', { output: 'json', query: undefined }, { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' });
 
     const body = axiosPostStub.firstCall.args[1];
     assert.strictEqual(body.events.length, 1);
@@ -73,15 +75,27 @@ describe('googleAnalytics', () => {
     assert.strictEqual(body.events[0].params.query, undefined);
   });
 
+  it('does not allow command options to override detected shell or host', async () => {
+    await googleAnalytics.trackEvent('test command', { shell: 'bash', host: '/usr/bin/bash' }, {
+      sessionId: 'session-id',
+      shell: 'zsh',
+      host: '/bin/zsh'
+    });
+
+    const body = axiosPostStub.firstCall.args[1];
+    assert.strictEqual(body.events[0].params.shell, 'zsh');
+    assert.strictEqual(body.events[0].params.host, '/bin/zsh');
+  });
+
   it('converts non-primitive option properties to strings', async () => {
-    await googleAnalytics.trackEvent('test command', { value: null }, { sessionId: 'session-id', shell: 'zsh' });
+    await googleAnalytics.trackEvent('test command', { value: null }, { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' });
 
     const body = axiosPostStub.firstCall.args[1];
     assert.strictEqual(body.events[0].params.value, 'null');
   });
 
   it('sends numeric option properties as numbers', async () => {
-    await googleAnalytics.trackEvent('test command', { value: 1 }, { sessionId: 'session-id', shell: 'zsh' });
+    await googleAnalytics.trackEvent('test command', { value: 1 }, { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' });
 
     const body = axiosPostStub.firstCall.args[1];
     assert.strictEqual(body.events[0].params.value, 1);
@@ -98,7 +112,7 @@ describe('googleAnalytics', () => {
   it('sends errors as exceptions using Measurement Protocol', async () => {
     const message = 'a'.repeat(101);
 
-    await googleAnalytics.trackException(new Error(message), { sessionId: 'session-id', shell: 'zsh' });
+    await googleAnalytics.trackException(new Error(message), { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' });
 
     const body = axiosPostStub.firstCall.args[1];
     assert.strictEqual(body.events[0].name, 'exception');
@@ -107,7 +121,7 @@ describe('googleAnalytics', () => {
   });
 
   it('converts non-error exceptions to strings', async () => {
-    await googleAnalytics.trackException('error', { sessionId: 'session-id', shell: 'zsh' });
+    await googleAnalytics.trackException('error', { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' });
 
     const body = axiosPostStub.firstCall.args[1];
     assert.strictEqual(body.events[0].params.description, 'error');
@@ -117,7 +131,7 @@ describe('googleAnalytics', () => {
     axiosPostStub.resolves({ status: 500 });
 
     await assert.rejects(
-      googleAnalytics.trackEvent('test command', {}, { sessionId: 'session-id', shell: 'zsh' }),
+      googleAnalytics.trackEvent('test command', {}, { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' }),
       /Google Analytics returned 500/
     );
   });
@@ -126,7 +140,7 @@ describe('googleAnalytics', () => {
     axiosPostStub.resolves({ status: 199 });
 
     await assert.rejects(
-      googleAnalytics.trackEvent('test command', {}, { sessionId: 'session-id', shell: 'zsh' }),
+      googleAnalytics.trackEvent('test command', {}, { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' }),
       /Google Analytics returned 199/
     );
   });

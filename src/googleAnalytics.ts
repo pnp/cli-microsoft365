@@ -18,6 +18,7 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 export interface TelemetryContext {
   sessionId: string;
   shell: string;
+  host: string;
 }
 
 interface GoogleAnalyticsEvent {
@@ -72,8 +73,9 @@ function getEvents(commandName: string, properties: Record<string, unknown>, con
     params: {
       ['command_name']: commandName,
       ...commonProperties,
-      shell: context.shell,
       ...eventProperties,
+      shell: context.shell,
+      host: context.host,
       ['session_id']: sessionId,
       ['engagement_time_msec']: 1
     }
@@ -111,6 +113,7 @@ export const googleAnalytics = {
         description: description.substring(0, 100),
         ...commonProperties,
         shell: context.shell,
+        host: context.host,
         ['session_id']: getSessionId(context.sessionId),
         ['engagement_time_msec']: 1
       }

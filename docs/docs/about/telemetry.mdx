@@ -19,7 +19,8 @@ To provide an overview, this is what we track when a command is executed:
 - CLI for Microsoft 365 version
 - Node.js version of your environment
 - Operating system
-- The type of shell you are using (PowerShell, Zsh, Cmd, Azure Cloud Shell, ...)
+- The type of shell you are using, normalized to one of `bash`, `zsh`, `fish`, `sh`, `pwsh`, `powershell`, `cmd`, `other` or `unknown`
+- The name of the process that started the CLI (for example, `pwsh.exe`, `/bin/zsh`, `node`)
 - Whether you are using a Docker container
 - Whether you are using a CI/CD setup
 - Random client ID stored in the local CLI configuration
@@ -43,7 +44,8 @@ Command options[^1] | contentType: true<br />checkOut: false<br />checkInComment
 CLI for M365 version | 6.0.0
 Node.js version | v16.13.2
 Operating system | win32
-Shell | pwsh.exe
+Shell | pwsh
+Host process | pwsh.exe
 Docker container | 
 CI/CD setup | false
 Client ID | fb39fecb-7079-499b-9b1f-f591a1f29e7d
