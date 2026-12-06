@@ -440,6 +440,7 @@ spo file rename|Renames a file
 spo file retentionlabel ensure|Applies a retention label to a file
 spo file retentionlabel remove|Clears the retention label from a file
 spo file roleassignment add|Adds a role assignment to the specified file.
+spo file roleassignment list|Lists all role assignments from a specific file.
 spo file roleassignment remove|Removes a role assignment from a file.
 spo file roleinheritance break|Breaks inheritance of a file. Keeping existing permissions is the default behavior.
 spo file roleinheritance reset|Restores the role inheritance of a file
