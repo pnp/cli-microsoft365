@@ -21,7 +21,8 @@ describe('utils/pid', () => {
       os.platform,
       child_process.spawnSync,
       fs.existsSync,
-      fs.readFileSync
+      fs.readFileSync,
+      pid.getProcessName
     ]);
   });
 
@@ -196,7 +197,26 @@ describe('utils/pid', () => {
     assert.strictEqual(pid.getShellName('-bash'), 'bash');
     assert.strictEqual(pid.getShellName('C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe'), 'powershell');
     assert.strictEqual(pid.getShellName('pwsh.exe'), 'pwsh');
+    assert.strictEqual(pid.getShellName('/usr/bin/pwsh-preview'), 'pwsh');
+    assert.strictEqual(pid.getShellName('C:\\Windows\\powershell_ise.exe'), 'powershell');
     assert.strictEqual(pid.getShellName('cmd.exe'), 'cmd');
+  });
+
+  it('detects PowerShell executable names and paths', () => {
+    const getProcessNameStub = sinon.stub(pid, 'getProcessName');
+    for (const name of ['pwsh', '/usr/bin/pwsh', 'pwsh-preview', 'powershell.exe', 'C:\\Windows\\powershell_ise.exe']) {
+      getProcessNameStub.returns(name);
+      assert.strictEqual(pid.isPowerShell(), true, name);
+      assert(getProcessNameStub.calledWith(process.ppid));
+    }
+  });
+
+  it('does not detect PowerShell for other or unresolved parent processes', () => {
+    const getProcessNameStub = sinon.stub(pid, 'getProcessName');
+    getProcessNameStub.returns('node.exe');
+    assert.strictEqual(pid.isPowerShell(), false);
+    getProcessNameStub.returns(undefined);
+    assert.strictEqual(pid.isPowerShell(), false);
   });
 
   it('returns other for an executable that is not a known shell', () => {

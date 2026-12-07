@@ -73,3 +73,4 @@ m365 cli config reset --key disableTelemetry
 ```
 
 [^1]: Note that we are only tracking the **usage** of optional options. Required options are always filled in and therefore there is no added value for us to include them in the telemetry.
+    Google Analytics limits each event to 25 parameters, so when a command has many options, only the first options that fit alongside the event metadata are included.

@@ -87,6 +87,27 @@ describe('googleAnalytics', () => {
     assert.strictEqual(body.events[0].params.host, '/bin/zsh');
   });
 
+  it('limits event parameters while preserving metadata and counting distinct option names', async () => {
+    const options = Object.fromEntries(Array.from({ length: 16 }, (_, index) => [`option${index}`, true]));
+    await googleAnalytics.trackEvent('test command', {
+      query: undefined,
+      shell: 'bash',
+      ...options,
+      host: 'other',
+      ['session_id']: 0,
+      ['engagement_time_msec']: 0
+    }, { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' });
+
+    const params = axiosPostStub.firstCall.args[1].events[0].params;
+    assert.strictEqual(Object.keys(params).length, 25);
+    assert.strictEqual(params.option14, 'true');
+    assert.strictEqual(params.option15, undefined);
+    assert.strictEqual(params.shell, 'zsh');
+    assert.strictEqual(params.host, '/bin/zsh');
+    assert.notStrictEqual(params['session_id'], 0);
+    assert.strictEqual(params['engagement_time_msec'], 1);
+  });
+
   it('converts non-primitive option properties to strings', async () => {
     await googleAnalytics.trackEvent('test command', { value: null }, { sessionId: 'session-id', shell: 'zsh', host: '/bin/zsh' });
 

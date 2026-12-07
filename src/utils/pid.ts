@@ -82,6 +82,12 @@ export const pid = {
       .replace(/^-/, '')
       .replace(/\.exe$/i, '')
       .toLowerCase();
+    if (name === 'pwsh-preview') {
+      return 'pwsh';
+    }
+    if (name === 'powershell_ise') {
+      return 'powershell';
+    }
     const shells = ['bash', 'zsh', 'fish', 'sh', 'pwsh', 'powershell', 'cmd'];
 
     return shells.includes(name) ? name : 'other';
