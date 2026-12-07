@@ -21,7 +21,8 @@ describe('utils/pid', () => {
       os.platform,
       child_process.spawnSync,
       fs.existsSync,
-      fs.readFileSync
+      fs.readFileSync,
+      pid.getProcessName
     ]);
   });
 
@@ -91,9 +92,25 @@ describe('utils/pid', () => {
   it('retrieves process name on Linux', () => {
     sinon.stub(os, 'platform').returns('linux');
     sinon.stub(fs, 'existsSync').returns(true);
-    sinon.stub(fs, 'readFileSync').returns('(pwsh)');
+    sinon.stub(fs, 'readFileSync').returns('123 (pwsh) S 1 123 123 0 -1 4194304');
 
     assert.strictEqual(pid.getProcessName(123), 'pwsh');
+  });
+
+  it('retrieves process name from Linux stat when the process name contains parentheses', () => {
+    sinon.stub(os, 'platform').returns('linux');
+    sinon.stub(fs, 'existsSync').returns(true);
+    sinon.stub(fs, 'readFileSync').returns('123 (my (shell)) S 1 123 123 0 -1 4194304');
+
+    assert.strictEqual(pid.getProcessName(123), 'my (shell)');
+  });
+
+  it('returns undefined for malformed Linux stat content', () => {
+    sinon.stub(os, 'platform').returns('linux');
+    sinon.stub(fs, 'existsSync').returns(true);
+    sinon.stub(fs, 'readFileSync').returns('123 process S 1 123');
+
+    assert.strictEqual(pid.getProcessName(123), undefined);
   });
 
   it(`returns undefined on Linux if the process is not found`, () => {
@@ -163,7 +180,7 @@ describe('utils/pid', () => {
 
     pid.getProcessName(123);
 
-    assert(cacheSetValueStub.called);
+    assert(cacheSetValueStub.calledWith('123_process_name_v2', 'pwsh.exe'));
   });
 
   it('retrieves process name from cache when available', () => {
@@ -173,5 +190,40 @@ describe('utils/pid', () => {
 
     assert.strictEqual(pid.getProcessName(123), 'pwsh');
     assert(osPlatformSpy.notCalled);
+  });
+
+  it('normalizes known shell executable names', () => {
+    assert.strictEqual(pid.getShellName('/bin/zsh'), 'zsh');
+    assert.strictEqual(pid.getShellName('-bash'), 'bash');
+    assert.strictEqual(pid.getShellName('C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe'), 'powershell');
+    assert.strictEqual(pid.getShellName('pwsh.exe'), 'pwsh');
+    assert.strictEqual(pid.getShellName('/usr/bin/pwsh-preview'), 'pwsh');
+    assert.strictEqual(pid.getShellName('C:\\Windows\\powershell_ise.exe'), 'powershell');
+    assert.strictEqual(pid.getShellName('cmd.exe'), 'cmd');
+  });
+
+  it('detects PowerShell executable names and paths', () => {
+    const getProcessNameStub = sinon.stub(pid, 'getProcessName');
+    for (const name of ['pwsh', '/usr/bin/pwsh', 'pwsh-preview', 'powershell.exe', 'C:\\Windows\\powershell_ise.exe']) {
+      getProcessNameStub.returns(name);
+      assert.strictEqual(pid.isPowerShell(), true, name);
+      assert(getProcessNameStub.calledWith(process.ppid));
+    }
+  });
+
+  it('does not detect PowerShell for other or unresolved parent processes', () => {
+    const getProcessNameStub = sinon.stub(pid, 'getProcessName');
+    getProcessNameStub.returns('node.exe');
+    assert.strictEqual(pid.isPowerShell(), false);
+    getProcessNameStub.returns(undefined);
+    assert.strictEqual(pid.isPowerShell(), false);
+  });
+
+  it('returns other for an executable that is not a known shell', () => {
+    assert.strictEqual(pid.getShellName('node.exe'), 'other');
+  });
+
+  it('returns unknown when the process name cannot be retrieved', () => {
+    assert.strictEqual(pid.getShellName(undefined), 'unknown');
   });
 });

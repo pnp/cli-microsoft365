@@ -21,8 +21,12 @@ function getProcessNameOnLinux(pid: number): string | undefined {
 
   const stat: string = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
   const start: number = stat.indexOf('(');
-  const procName = stat.substring(start + 1, stat.indexOf(')') - start);
-  return procName;
+  const end: number = stat.lastIndexOf(')');
+  if (start < 0 || end <= start) {
+    return undefined;
+  }
+
+  return stat.substring(start + 1, end);
 }
 
 function getProcessNameOnWindows(pid: number): string | undefined {
@@ -39,7 +43,8 @@ function getProcessNameOnWindows(pid: number): string | undefined {
 
 export const pid = {
   getProcessName(pid: number): string | undefined {
-    let processName: string | undefined = cache.getValue(pid.toString());
+    const cacheKey: string = `${pid.toString()}_process_name_v2`;
+    let processName: string | undefined = cache.getValue(cacheKey);
     if (processName) {
       return processName;
     }
@@ -60,16 +65,35 @@ export const pid = {
     if (getPidName) {
       processName = getPidName(pid);
       if (processName) {
-        cache.setValue(pid.toString(), processName);
+        cache.setValue(cacheKey, processName);
       }
       return processName;
     }
 
     return undefined;
   },
+  getShellName(processName: string | undefined): string {
+    if (!processName) {
+      return 'unknown';
+    }
+
+    const name: string = processName
+      .replace(/^.*[\\/]/, '')
+      .replace(/^-/, '')
+      .replace(/\.exe$/i, '')
+      .toLowerCase();
+    if (name === 'pwsh-preview') {
+      return 'pwsh';
+    }
+    if (name === 'powershell_ise') {
+      return 'powershell';
+    }
+    const shells = ['bash', 'zsh', 'fish', 'sh', 'pwsh', 'powershell', 'cmd'];
+
+    return shells.includes(name) ? name : 'other';
+  },
   isPowerShell(): boolean {
-    const processName: string | undefined = pid.getProcessName(process.ppid) || '';
-    return processName.indexOf('powershell') > -1 ||
-      processName.indexOf('pwsh') > -1;
+    const shellName: string = pid.getShellName(pid.getProcessName(process.ppid));
+    return shellName === 'powershell' || shellName === 'pwsh';
   }
 };

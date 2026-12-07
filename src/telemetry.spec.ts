@@ -84,7 +84,7 @@ describe('Telemetry', () => {
     assert(trackExceptionStub.called, 'trackExceptionStub not called');
   });
 
-  it(`logs an empty string for shell if it couldn't resolve shell process name`, async () => {
+  it(`logs unknown for shell and host if it couldn't resolve the parent process name`, async () => {
     sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
       if (settingName === settingsNames.disableTelemetry) {
         return false;
@@ -96,7 +96,8 @@ describe('Telemetry', () => {
     sinon.stub(pid, 'getProcessName').returns(undefined);
 
     await telemetry.trackEvent('foo bar', {});
-    assert.strictEqual(trackEventStub.lastCall.args[2].shell, '');
+    assert.strictEqual(trackEventStub.lastCall.args[2].shell, 'unknown');
+    assert.strictEqual(trackEventStub.lastCall.args[2].host, 'unknown');
   });
 
   it(`fails silently when submitting telemetry fails`, async () => {

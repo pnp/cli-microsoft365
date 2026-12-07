@@ -7,8 +7,10 @@ import { session } from './utils/session.js';
 async function trackTelemetry(object: any): Promise<void> {
   try {
     const { commandName, properties, exception } = object;
+    const processName: string | undefined = pid.getProcessName(process.ppid);
     const context = {
-      shell: pid.getProcessName(process.ppid) || '',
+      host: processName || 'unknown',
+      shell: pid.getShellName(processName),
       sessionId: session.getId(process.ppid)
     };
 

@@ -18,6 +18,7 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 export interface TelemetryContext {
   sessionId: string;
   shell: string;
+  host: string;
 }
 
 interface GoogleAnalyticsEvent {
@@ -59,24 +60,29 @@ function toEventValue(value: unknown): string | number {
 
 function getEvents(commandName: string, properties: Record<string, unknown>, context: TelemetryContext): GoogleAnalyticsEvent[] {
   const sessionId = getSessionId(context.sessionId);
-  const eventProperties = Object.entries(properties).reduce<Record<string, string | number>>((result, [name, value]) => {
-    if (typeof value !== 'undefined') {
-      result[name] = toEventValue(value);
-    }
+  const params: Record<string, string | number> = {
+    ['command_name']: commandName,
+    ...commonProperties,
+    shell: context.shell,
+    host: context.host,
+    ['session_id']: sessionId,
+    ['engagement_time_msec']: 1
+  };
 
-    return result;
-  }, {});
+  for (const [name, value] of Object.entries(properties)) {
+    if (typeof value !== 'undefined' && (Object.prototype.hasOwnProperty.call(params, name) || Object.keys(params).length < 25)) {
+      params[name] = toEventValue(value);
+    }
+  }
+
+  params.shell = context.shell;
+  params.host = context.host;
+  params['session_id'] = sessionId;
+  params['engagement_time_msec'] = 1;
 
   return [{
     name: 'command_used',
-    params: {
-      ['command_name']: commandName,
-      ...commonProperties,
-      shell: context.shell,
-      ...eventProperties,
-      ['session_id']: sessionId,
-      ['engagement_time_msec']: 1
-    }
+    params
   }];
 }
 
@@ -111,6 +117,7 @@ export const googleAnalytics = {
         description: description.substring(0, 100),
         ...commonProperties,
         shell: context.shell,
+        host: context.host,
         ['session_id']: getSessionId(context.sessionId),
         ['engagement_time_msec']: 1
       }
