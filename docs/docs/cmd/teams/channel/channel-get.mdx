@@ -33,6 +33,29 @@ m365 teams channel get [options]
 
 <Global />
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions           |
+  |-----------------|-----------------------|
+  | Microsoft Graph | Channel.ReadBasic.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                |
+  |-----------------|----------------------------|
+  | Microsoft Graph | ChannelSettings.Read.Group |
+
+  This application permission uses [resource-specific consent](https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/rsc/resource-specific-consent). Declare it in a Teams app manifest and obtain consent when installing the app in the target team, rather than through the Entra app registration API-permissions workflow.
+
+  </TabItem>
+</Tabs>
+
+If the `teamName` option is used, the permission `Team.ReadBasic.All` is also required.
+
 ## Examples
   
 Get information about Microsoft Teams team channel with id _19:493665404ebd4a18adb8a980a31b4986@thread.skype_

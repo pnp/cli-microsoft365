@@ -1,4 +1,6 @@
 import Global from '../../_global.mdx';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # teams channel remove
 
@@ -34,6 +36,31 @@ m365 teams channel remove [options]
 ## Remarks
 
 When deleted, Microsoft Teams channels are moved to a recycle bin and can be restored within 30 days. After that time, they are permanently deleted.
+
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions        |
+  |-----------------|--------------------|
+  | Microsoft Graph | Channel.Delete.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions          |
+  |-----------------|----------------------|
+  | Microsoft Graph | Channel.Delete.Group |
+
+  This application permission uses [resource-specific consent](https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/rsc/resource-specific-consent). Declare it in a Teams app manifest and obtain consent when installing the app in the target team, rather than through the Entra app registration API-permissions workflow.
+
+  </TabItem>
+</Tabs>
+
+If the `teamName` option is used, the permission `Team.ReadBasic.All` is also required.
+
+If the `name` option is used, `Channel.ReadBasic.All` (delegated) or `ChannelSettings.Read.Group` (application) is also required to resolve the channel ID.
 
 ## Examples
 

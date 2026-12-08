@@ -40,6 +40,29 @@ m365 teams channel add [options]
 
 You can only add a channel to the Microsoft Teams team you are a member of.
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions    |
+  |-----------------|----------------|
+  | Microsoft Graph | Channel.Create |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions          |
+  |-----------------|----------------------|
+  | Microsoft Graph | Channel.Create.Group |
+
+  This application permission uses [resource-specific consent](https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/rsc/resource-specific-consent). Declare it in a Teams app manifest and obtain consent when installing the app in the target team, rather than through the Entra app registration API-permissions workflow.
+
+  </TabItem>
+</Tabs>
+
+If the `teamName` option is used, the permission `Team.ReadBasic.All` is also required.
+
 ## Examples
 
 Add channel to the specified Microsoft Teams team with id 6703ac8a-c49b-4fd4-8223-28f0ac3a6402

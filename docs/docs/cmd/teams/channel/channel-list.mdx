@@ -27,6 +27,29 @@ m365 teams channel list [options]
 
 <Global />
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions           |
+  |-----------------|-----------------------|
+  | Microsoft Graph | Channel.ReadBasic.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                |
+  |-----------------|----------------------------|
+  | Microsoft Graph | ChannelSettings.Read.Group |
+
+  This application permission uses [resource-specific consent](https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/rsc/resource-specific-consent). Declare it in a Teams app manifest and obtain consent when installing the app in the target team, rather than through the Entra app registration API-permissions workflow.
+
+  </TabItem>
+</Tabs>
+
+If the `teamName` option is used, the permission `Team.ReadBasic.All` is also required.
+
 ## Examples
   
 List all channels in a specified Microsoft Teams team with id 00000000-0000-0000-0000-000000000000
