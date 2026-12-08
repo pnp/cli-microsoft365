@@ -29,6 +29,31 @@ This command supports only csv and json output.
 
 :::
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions     |
+  |-----------------|-----------------|
+  | Microsoft Graph | Reports.Read.All |
+
+  :::info
+
+  To use this command, the signed-in user must be assigned an appropriate Microsoft Entra limited administrator role, such as Reports Reader or Global Reader. See [Authorization for APIs to read Microsoft 365 usage reports](https://learn.microsoft.com/graph/reportroot-authorization).
+
+  :::
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions     |
+  |-----------------|-----------------|
+  | Microsoft Graph | Reports.Read.All |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Gets the number of Microsoft Teams users by activity type for the last week.
