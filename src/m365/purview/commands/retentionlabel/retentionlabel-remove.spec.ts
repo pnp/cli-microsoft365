@@ -108,7 +108,7 @@ describe(commands.RETENTIONLABEL_REMOVE, () => {
 
   it('Correctly deletes retention label by id', async () => {
     sinon.stub(request, 'delete').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels/${validId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${validId}`) {
         return;
       }
 
@@ -123,7 +123,7 @@ describe(commands.RETENTIONLABEL_REMOVE, () => {
 
   it('Correctly deletes retention label by id when prompt confirmed', async () => {
     sinon.stub(request, 'delete').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels/${validId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${validId}`) {
         return;
       }
 

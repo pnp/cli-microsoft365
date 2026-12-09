@@ -119,7 +119,7 @@ describe(commands.RETENTIONLABEL_SET, () => {
 
   it('correctly sets field retentionDays and actionAfterRetentionPeriod of a specific retention label by id', async () => {
     sinon.stub(request, 'patch').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels/${validId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${validId}`) {
         return;
       }
 
@@ -132,7 +132,7 @@ describe(commands.RETENTIONLABEL_SET, () => {
 
   it('correctly sets field retentionTrigger, defaultRecordBehavior and behaviorDuringRetentionPeriod of a specific retention label by id', async () => {
     sinon.stub(request, 'patch').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels/${validId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${validId}`) {
         return;
       }
 
@@ -145,7 +145,7 @@ describe(commands.RETENTIONLABEL_SET, () => {
 
   it('correctly sets field descriptionForUsers, descriptionForAdmins and labelToBeApplied of a specific retention label by id', async () => {
     sinon.stub(request, 'patch').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels/${validId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${validId}`) {
         return;
       }
 
@@ -156,9 +156,28 @@ describe(commands.RETENTIONLABEL_SET, () => {
     assert(loggerLogToStderrSpy.notCalled);
   });
 
+  it('sends only retention label properties in the request body', async () => {
+    const patchStub = sinon.stub(request, 'patch').callsFake(async (opts) => {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${validId}`) {
+        return;
+      }
+
+      throw 'Invalid Request';
+    });
+
+    await command.action(logger, { options: commandOptionsSchema.parse({ id: validId, retentionDuration: '180', labelToBeApplied: 'label', output: 'json', query: 'id' }) });
+    assert.deepStrictEqual(patchStub.lastCall.args[0].data, {
+      labelToBeApplied: 'label',
+      retentionDuration: {
+        '@odata.type': 'microsoft.graph.security.retentionDurationInDays',
+        days: 180
+      }
+    });
+  });
+
   it('fails to set field retentionDuration of a specific retention label by id', async () => {
     sinon.stub(request, 'patch').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels/${validId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${validId}`) {
         throw 'Error occurred when updating the retention label';
       }
 

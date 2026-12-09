@@ -78,7 +78,7 @@ export const vivaEngage = {
    */
   async getRoleIdByName(roleName: string): Promise<string> {
     // This endpoint doesn't support filtering by displayName
-    const response = await odata.getAllItems<{ id: string; displayName: string }>('https://graph.microsoft.com/beta/employeeExperience/roles');
+    const response = await odata.getAllItems<{ id: string; displayName: string }>('https://graph.microsoft.com/v1.0/employeeExperience/roles');
     const roles = response.filter(role => role.displayName.toLowerCase() === roleName.toLowerCase());
 
     if (roles.length === 0) {

@@ -121,7 +121,7 @@ describe(commands.RETENTIONLABEL_GET, () => {
 
   it('retrieves retention label specified by id', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels/${retentionLabelId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${retentionLabelId}`) {
         return retentionLabelGetResponse;
       }
 
@@ -134,7 +134,7 @@ describe(commands.RETENTIONLABEL_GET, () => {
 
   it('handles error when retention label by id is not found', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels/${retentionLabelId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels/${retentionLabelId}`) {
         throw `Error: The operation couldn't be performed because object '${retentionLabelId}' couldn't be found on 'FfoConfigurationSession'.`;
       }
 

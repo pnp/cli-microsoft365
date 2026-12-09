@@ -73,14 +73,14 @@ class VivaEngageRoleMemberAddCommand extends GraphCommand {
       }
 
       const requestOptions: CliRequestOptions = {
-        url: `${this.resource}/beta/employeeExperience/roles/${roleId}/members`,
+        url: `${this.resource}/v1.0/employeeExperience/roles/${roleId}/members`,
         headers: {
           'content-type': 'application/json;odata=nometadata',
           'accept': 'application/json;odata.metadata=none'
         },
         responseType: 'json',
         data: {
-          'user@odata.bind': `${this.resource}/beta/users('${userId}')`
+          'user@odata.bind': `${this.resource}/v1.0/users('${userId}')`
         }
       };
 

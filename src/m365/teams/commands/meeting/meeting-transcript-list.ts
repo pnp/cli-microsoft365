@@ -66,7 +66,7 @@ class TeamsMeetingTranscriptListCommand extends GraphCommand {
         await logger.logToStderr(`Retrieving transcript list for the given meeting...`);
       }
 
-      let requestUrl: string = `${this.resource}/beta/`;
+      let requestUrl: string = `${this.resource}/v1.0/`;
       if (isAppOnlyAccessToken) {
         if (!args.options.userId && !args.options.userName && !args.options.email) {
           throw `The option 'userId', 'userName' or 'email' is required when retrieving meeting transcripts list using app only permissions`;

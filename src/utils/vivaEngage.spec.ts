@@ -200,7 +200,7 @@ describe('utils/vivaEngage', () => {
 
   it('correctly get single role id by name using getRoleIdByName', async () => {
     sinon.stub(request, 'get').callsFake(async opts => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles`) {
         return {
           value: [
             {
@@ -228,7 +228,7 @@ describe('utils/vivaEngage', () => {
 
   it('handles selecting single role when multiple roles with the specified name found using getRoleIdByName and cli is set to prompt', async () => {
     sinon.stub(request, 'get').callsFake(async opts => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles`) {
         return {
           value: [
             {
@@ -258,7 +258,7 @@ describe('utils/vivaEngage', () => {
 
   it('throws error message when no role was found using getRoleIdByName', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles`) {
         return {
           value: [
             {
@@ -288,7 +288,7 @@ describe('utils/vivaEngage', () => {
     sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => settingName === settingsNames.prompt ? false : defaultValue);
 
     sinon.stub(request, 'get').callsFake(async opts => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles`) {
         return {
           value: [
             {

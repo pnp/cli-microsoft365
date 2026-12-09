@@ -39,7 +39,7 @@ class PurviewRetentionLabelGetCommand extends GraphCommand {
       }
 
       const requestOptions: CliRequestOptions = {
-        url: `${this.resource}/beta/security/labels/retentionLabels/${args.options.id}`,
+        url: `${this.resource}/v1.0/security/labels/retentionLabels/${args.options.id}`,
         headers: {
           accept: 'application/json;odata.metadata=none'
         },

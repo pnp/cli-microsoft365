@@ -35,7 +35,7 @@ class VivaEngageCommunityGetCommand extends GraphCommand {
     }
 
     const requestOptions: CliRequestOptions = {
-      url: `${this.resource}/beta/employeeExperience/communities/${args.options.id}`,
+      url: `${this.resource}/v1.0/employeeExperience/communities/${args.options.id}`,
       headers: {
         accept: 'application/json;odata.metadata=none'
       },

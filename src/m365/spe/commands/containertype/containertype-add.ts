@@ -69,7 +69,7 @@ class SpeContainerTypeAddCommand extends GraphDelegatedCommand {
       const appId = args.options.appId ?? Auth.connection.appId!;
 
       const requestOptions: CliRequestOptions = {
-        url: `${this.resource}/beta/storage/fileStorage/containerTypes`,
+        url: `${this.resource}/v1.0/storage/fileStorage/containerTypes`,
         headers: {
           accept: 'application/json;odata.metadata=none'
         },

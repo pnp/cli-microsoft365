@@ -174,7 +174,7 @@ describe(commands.ENGAGE_ROLE_MEMBER_ADD, () => {
 
   it('adds the user specified by id to Viva Engage role specified by id', async () => {
     const postStub = sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles/${roleId}/members`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles/${roleId}/members`) {
         return;
       }
 
@@ -190,7 +190,7 @@ describe(commands.ENGAGE_ROLE_MEMBER_ADD, () => {
     sinon.stub(vivaEngage, 'getRoleIdByName').withArgs(roleName).resolves(roleId);
 
     const postStub = sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles/${roleId}/members`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles/${roleId}/members`) {
         return;
       }
 

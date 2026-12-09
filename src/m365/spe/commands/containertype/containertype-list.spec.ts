@@ -114,7 +114,7 @@ describe(commands.CONTAINERTYPE_LIST, () => {
 
   it('retrieves list of container type', async () => {
     sinon.stub(odata, 'getAllItems').callsFake(async url => {
-      if (url === 'https://graph.microsoft.com/beta/storage/fileStorage/containerTypes') {
+      if (url === 'https://graph.microsoft.com/v1.0/storage/fileStorage/containerTypes') {
         return containerTypeData;
       }
 

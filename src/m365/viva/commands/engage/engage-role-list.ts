@@ -31,7 +31,7 @@ class VivaEngageRoleListCommand extends GraphCommand {
     }
 
     try {
-      const results = await odata.getAllItems<EngageRole>(`${this.resource}/beta/employeeExperience/roles`);
+      const results = await odata.getAllItems<EngageRole>(`${this.resource}/v1.0/employeeExperience/roles`);
       await logger.log(results);
     }
     catch (err: any) {

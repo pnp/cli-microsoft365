@@ -69,29 +69,23 @@ class PlannerTaskListCommand extends GraphCommand {
     let bucketId: string | undefined = args.options.bucketId;
     const planTitle: string | undefined = args.options.planTitle;
     let planId: string | undefined = args.options.planId;
-    let taskItems: PlannerTask[];
+    let requestUrl: string;
 
     try {
       if (bucketId || bucketName) {
         bucketId = await this.getBucketId(args);
-        taskItems = await odata.getAllItems<PlannerTask>(`${this.resource}/v1.0/planner/buckets/${bucketId}/tasks`);
-        const betaTasks = await odata.getAllItems<PlannerTask>(`${this.resource}/beta/planner/buckets/${bucketId}/tasks`);
-
-        await logger.log(this.mergeTaskPriority(taskItems, betaTasks));
+        requestUrl = `${this.resource}/v1.0/planner/buckets/${bucketId}/tasks`;
       }
       else if (planId || planTitle) {
         planId = await this.getPlanId(args);
-        taskItems = await odata.getAllItems<PlannerTask>(`${this.resource}/v1.0/planner/plans/${planId}/tasks`);
-        const betaTasks = await odata.getAllItems<PlannerTask>(`${this.resource}/beta/planner/plans/${planId}/tasks`);
-
-        await logger.log(this.mergeTaskPriority(taskItems, betaTasks));
+        requestUrl = `${this.resource}/v1.0/planner/plans/${planId}/tasks`;
       }
       else {
-        taskItems = await odata.getAllItems<PlannerTask>(`${this.resource}/v1.0/me/planner/tasks`);
-        const betaTasks = await odata.getAllItems<PlannerTask>(`${this.resource}/beta/me/planner/tasks`);
-
-        await logger.log(this.mergeTaskPriority(taskItems, betaTasks));
+        requestUrl = `${this.resource}/v1.0/me/planner/tasks`;
       }
+
+      const taskItems = await odata.getAllItems<PlannerTask>(requestUrl);
+      await logger.log(taskItems);
     }
     catch (err: any) {
       this.handleRejectedODataJsonPromise(err);
@@ -127,20 +121,6 @@ class PlannerTaskListCommand extends GraphCommand {
     }
 
     return entraGroup.getGroupIdByDisplayName(args.options.ownerGroupName!);
-  }
-
-  private mergeTaskPriority(taskItems: PlannerTask[], betaTaskItems: PlannerTask[]): PlannerTask[] {
-    const findBetaTask = (id: string): PlannerTask | undefined => betaTaskItems.find(task => task.id === id);
-
-    taskItems.forEach(task => {
-      const betaTaskItem = findBetaTask(task.id as string);
-      if (betaTaskItem) {
-        const { priority } = betaTaskItem;
-        Object.assign(task, { priority });
-      }
-    });
-
-    return taskItems;
   }
 }
 
