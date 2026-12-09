@@ -95,6 +95,7 @@ Walk through each applicable item in the checklist and verify it against the dif
 - **Verbose logging**: Every command should include at least one verbose log message that provides useful execution context.
 - **User input escaped** in XML and URLs using `formatting.encodeQueryParameter()` or `formatting.escapeXml()`.
 - **No `any` types**, no commented-out code.
+- **Permissions in `src/config.ts`**: When the PR calls an API that requires a delegated permission (scope) not yet covered by `allScopes` in `src/config.ts`, the scope must be added there (sorted alphabetically within its resource). An existing broader scope (e.g. `Group.ReadWrite.All` for `Group.Read.All`) already covers it. Viva Engage (Yammer) scopes are the exception: they are consented separately via `m365 cli consent --service VivaEngage` and must not be added.
 - **Bug fixes** include a test for the fixed case.
 - **Documentation** included where needed.
 
