@@ -75,7 +75,6 @@ export default {
     'https://api.powerplatform.com/PowerPages.Websites.Read',
     'https://api.powerplatform.com/PowerPages.Websites.Write',
     'https://microsoft.sharepoint-df.com/AllSites.FullControl',
-    'https://microsoft.sharepoint-df.com/Container.Selected',
     'https://microsoft.sharepoint-df.com/TermStore.ReadWrite.All',
     'https://microsoft.sharepoint-df.com/User.ReadWrite.All'
   ],

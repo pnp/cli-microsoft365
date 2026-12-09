@@ -49,6 +49,11 @@ export interface AppPermissions {
   scope: string[];
 }
 
+// First-party resources whose service principal isn't provisioned in every tenant
+const provisionableServicePrincipals: Record<string, string> = {
+  'https://api.powerplatform.com': '8578e004-a5c6-46e7-913e-12f58912df43'
+};
+
 async function getCertificateBase64Encoded({ options, logger, debug }: {
   options: AppCreationOptions,
   logger: Logger,
@@ -83,6 +88,34 @@ async function createServicePrincipal(appId: string): Promise<ServicePrincipalIn
   };
 
   return request.post<ServicePrincipalInfo>(requestOptions);
+}
+
+function findServicePrincipalByName(servicePrincipals: ServicePrincipalInfo[], servicePrincipalName: string): ServicePrincipalInfo | undefined {
+  return servicePrincipals.find(sp => (
+    sp.servicePrincipalNames.indexOf(servicePrincipalName) > -1 ||
+    sp.servicePrincipalNames.indexOf(`${servicePrincipalName}/`) > -1));
+}
+
+async function ensureProvisionableServicePrincipals({ servicePrincipals, apis, logger, verbose }: {
+  servicePrincipals: ServicePrincipalInfo[],
+  apis: string[],
+  logger: Logger,
+  verbose: boolean
+}): Promise<void> {
+  const servicePrincipalNames = new Set(apis.map(api => api.substring(0, api.lastIndexOf('/'))));
+
+  for (const servicePrincipalName of servicePrincipalNames) {
+    const appId = provisionableServicePrincipals[servicePrincipalName];
+    if (!appId || findServicePrincipalByName(servicePrincipals, servicePrincipalName)) {
+      continue;
+    }
+
+    if (verbose) {
+      await logger.logToStderr(`Service principal ${servicePrincipalName} not found. Creating it...`);
+    }
+
+    servicePrincipals.push(await createServicePrincipal(appId));
+  }
 }
 
 async function grantOAuth2Permission({ appId, resourceId, scopeName }: {
@@ -151,9 +184,7 @@ async function getRequiredResourceAccessForApis({ servicePrincipals, apis, scope
       await logger.logToStderr(`Permission name: ${permissionName}`);
       await logger.logToStderr(`Service principal name: ${servicePrincipalName}`);
     }
-    const servicePrincipal = servicePrincipals.find(sp => (
-      sp.servicePrincipalNames.indexOf(servicePrincipalName) > -1 ||
-      sp.servicePrincipalNames.indexOf(`${servicePrincipalName}/`) > -1));
+    const servicePrincipal = findServicePrincipalByName(servicePrincipals, servicePrincipalName);
     if (!servicePrincipal) {
       throw `Service principal ${servicePrincipalName} not found`;
     }
@@ -371,6 +402,11 @@ export const entraApp = {
     let resolvedApis: RequiredResourceAccess[] = [];
 
     if (options.apisDelegated || options.apisApplication) {
+      const requestedApis = [options.apisDelegated, options.apisApplication]
+        .filter(apis => !!apis)
+        .flatMap(apis => apis!.split(',').map(api => api.trim()));
+      await ensureProvisionableServicePrincipals({ servicePrincipals, apis: requestedApis, logger, verbose });
+
       resolvedApis = await getRequiredResourceAccessForApis({
         servicePrincipals,
         apis: options.apisDelegated,
