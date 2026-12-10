@@ -155,7 +155,7 @@ describe(commands.CONTAINERTYPE_ADD, () => {
 
   it('creates a container type and outputs a result', async () => {
     sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/storage/fileStorage/containerTypes`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/storage/fileStorage/containerTypes`) {
         return containerTypeResponse;
       }
 
@@ -168,7 +168,7 @@ describe(commands.CONTAINERTYPE_ADD, () => {
 
   it('creates a container type correctly', async () => {
     const postStub = sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/storage/fileStorage/containerTypes`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/storage/fileStorage/containerTypes`) {
         return containerTypeResponse;
       }
 
@@ -196,7 +196,7 @@ describe(commands.CONTAINERTYPE_ADD, () => {
 
   it('creates a container type correctly for current app', async () => {
     const postStub = sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/storage/fileStorage/containerTypes`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/storage/fileStorage/containerTypes`) {
         return containerTypeResponse;
       }
 

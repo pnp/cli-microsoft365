@@ -50,7 +50,7 @@ describe(commands.RETENTIONLABEL_LIST, () => {
   ];
 
   const mockResponse = {
-    "@odata.context": "https://graph.microsoft.com/beta/$metadata#security/labels/retentionLabels",
+    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#security/labels/retentionLabels",
     "@odata.count": 2,
     "value": mockResponseArray
   };
@@ -130,7 +130,7 @@ describe(commands.RETENTIONLABEL_LIST, () => {
 
   it('retrieves retention labels', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels`) {
         return mockResponse;
       }
 
@@ -143,7 +143,7 @@ describe(commands.RETENTIONLABEL_LIST, () => {
 
   it('handles error when retrieving retention labels', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels`) {
         throw { error: { error: { message: 'An error has occurred' } } };
       }
 

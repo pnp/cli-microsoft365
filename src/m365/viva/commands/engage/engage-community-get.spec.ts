@@ -99,7 +99,7 @@ describe(commands.ENGAGE_COMMUNITY_GET, () => {
     };
 
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/communities/${communityId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/communities/${communityId}`) {
         return response;
       }
 

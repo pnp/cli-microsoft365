@@ -22,7 +22,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
   let commandInfo: CommandInfo;
   let commandOptionsSchema: typeof options;
   let loggerLogSpy: sinon.SinonSpy;
-  const operationLocation = `https://graph.microsoft.com/beta/employeeExperience/engagementAsyncOperations('eyJfdHlwZSI6IkxvbmdSdW5uaW5nT3BlcmF0aW9uIiwiaWQiOiI4ZmM2NzEyZS0wMWY4LTQxN2YtYWNmMS1iZTJiYmMxY2FjNGQiLCJvcGVyYXRpb24iOiJDcmVhdGVDb21tdW5pdHkifQ')`;
+  const operationLocation = `https://graph.microsoft.com/v1.0/employeeExperience/engagementAsyncOperations('eyJfdHlwZSI6IkxvbmdSdW5uaW5nT3BlcmF0aW9uIiwiaWQiOiI4ZmM2NzEyZS0wMWY4LTQxN2YtYWNmMS1iZTJiYmMxY2FjNGQiLCJvcGVyYXRpb24iOiJDcmVhdGVDb21tdW5pdHkifQ')`;
 
   before(() => {
     sinon.stub(auth, 'restoreAuth').resolves();
@@ -190,7 +190,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
 
   it('creates a community without waiting for provisioning to complete', async () => {
     sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/communities`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/communities`) {
         return {
           headers: {
             location: operationLocation
@@ -206,7 +206,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
   it('creates a community with adminEntraIds and waits for provisioning to complete', async () => {
     let i = 0;
     sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/communities`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/communities`) {
         return {
           headers: {
             location: operationLocation
@@ -230,7 +230,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
           lastActionDateTime: '2024-07-20T21:30:32.2441938Z',
           status: 'succeeded',
           statusDetail: null,
-          resourceLocation: `https://graph.microsoft.com/beta/employeeExperience/communities('eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ')`,
+          resourceLocation: `https://graph.microsoft.com/v1.0/employeeExperience/communities('eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ')`,
           operationType: 'createCommunity',
           resourceId: 'eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ'
         };
@@ -255,7 +255,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
       lastActionDateTime: '2024-07-20T21:30:32.2441938Z',
       status: 'succeeded',
       statusDetail: null,
-      resourceLocation: `https://graph.microsoft.com/beta/employeeExperience/communities('eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ')`,
+      resourceLocation: `https://graph.microsoft.com/v1.0/employeeExperience/communities('eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ')`,
       operationType: 'createCommunity',
       resourceId: 'eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ'
     }));
@@ -265,7 +265,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
     sinon.stub(entraUser, 'getUserIdsByUpns').withArgs(['john.doe@consoto.onmicrosoft.com']).resolves(['50674d84-6bf1-470b-89b5-d55ce0a5a720']);
     let i = 0;
     sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/communities`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/communities`) {
         return {
           headers: {
             location: operationLocation
@@ -289,7 +289,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
           lastActionDateTime: '2024-07-20T21:30:32.2441938Z',
           status: 'succeeded',
           statusDetail: null,
-          resourceLocation: `https://graph.microsoft.com/beta/employeeExperience/communities('eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ')`,
+          resourceLocation: `https://graph.microsoft.com/v1.0/employeeExperience/communities('eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ')`,
           operationType: 'createCommunity',
           resourceId: 'eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ'
         };
@@ -315,7 +315,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
       lastActionDateTime: '2024-07-20T21:30:32.2441938Z',
       status: 'succeeded',
       statusDetail: null,
-      resourceLocation: `https://graph.microsoft.com/beta/employeeExperience/communities('eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ')`,
+      resourceLocation: `https://graph.microsoft.com/v1.0/employeeExperience/communities('eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ')`,
       operationType: 'createCommunity',
       resourceId: 'eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxOTcxODQ5NzA3NTIifQ'
     }));
@@ -324,7 +324,7 @@ describe(commands.ENGAGE_COMMUNITY_ADD, () => {
   it('handles error when waiting for provisioning to complete fails', async () => {
     let i = 0;
     sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/communities`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/communities`) {
         return {
           headers: {
             location: operationLocation

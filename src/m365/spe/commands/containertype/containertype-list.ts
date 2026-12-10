@@ -31,7 +31,7 @@ class SpeContainerTypeListCommand extends GraphDelegatedCommand {
         await logger.logToStderr(`Retrieving list of Container types...`);
       }
 
-      const containerTypes = await odata.getAllItems<any>(`${this.resource}/beta/storage/fileStorage/containerTypes`);
+      const containerTypes = await odata.getAllItems<any>(`${this.resource}/v1.0/storage/fileStorage/containerTypes`);
 
       await logger.log(containerTypes);
     }

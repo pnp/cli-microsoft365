@@ -113,7 +113,7 @@ class VivaEngageCommunityAddCommand extends GraphCommand {
 
     try {
       const requestOptions: CliRequestOptions = {
-        url: `${this.resource}/beta/employeeExperience/communities`,
+        url: `${this.resource}/v1.0/employeeExperience/communities`,
         headers: {
           accept: 'application/json;odata.metadata=none',
           'content-type': 'application/json'
@@ -191,7 +191,7 @@ class VivaEngageCommunityAddCommand extends GraphCommand {
       entraIds = await entraUser.getUserIdsByUpns(formatting.splitAndTrim(options.adminEntraUserNames));
     }
 
-    const graphUserUrls = entraIds.map(id => `${this.resource}/beta/users/${id}`);
+    const graphUserUrls = entraIds.map(id => `${this.resource}/v1.0/users/${id}`);
     return graphUserUrls;
   }
 }

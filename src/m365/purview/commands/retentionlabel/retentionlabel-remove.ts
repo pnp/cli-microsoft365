@@ -50,7 +50,7 @@ class PurviewRetentionLabelRemoveCommand extends GraphCommand {
   private async removeRetentionLabel(args: CommandArgs): Promise<void> {
     try {
       const requestOptions: CliRequestOptions = {
-        url: `${this.resource}/beta/security/labels/retentionLabels/${args.options.id}`,
+        url: `${this.resource}/v1.0/security/labels/retentionLabels/${args.options.id}`,
         headers: {
           accept: 'application/json;odata.metadata=none'
         },

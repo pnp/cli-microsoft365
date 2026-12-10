@@ -49,7 +49,7 @@ class SpeContainerTypeGetCommand extends GraphDelegatedCommand {
     try {
       let result: SpeContainerType;
       if (args.options.name) {
-        const containerTypes = await odata.getAllItems<SpeContainerType>(`${this.resource}/beta/storage/fileStorage/containerTypes?$filter=name eq '${formatting.encodeQueryParameter(args.options.name!)}'`);
+        const containerTypes = await odata.getAllItems<SpeContainerType>(`${this.resource}/v1.0/storage/fileStorage/containerTypes?$filter=name eq '${formatting.encodeQueryParameter(args.options.name!)}'`);
 
         if (containerTypes.length === 0) {
           throw `The specified container type '${args.options.name}' does not exist.`;
@@ -65,7 +65,7 @@ class SpeContainerTypeGetCommand extends GraphDelegatedCommand {
       }
       else {
         const requestOptions: CliRequestOptions = {
-          url: `${this.resource}/beta/storage/fileStorage/containerTypes/${args.options.id}`,
+          url: `${this.resource}/v1.0/storage/fileStorage/containerTypes/${args.options.id}`,
           headers: {
             accept: 'application/json;odata.metadata=none'
           },

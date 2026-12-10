@@ -127,7 +127,7 @@ describe(commands.CONTAINERTYPE_GET, () => {
 
   it('retrieves container type by ID', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/storage/fileStorage/containerTypes/${containerTypeId}`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/storage/fileStorage/containerTypes/${containerTypeId}`) {
         return containerTypeResponse;
       }
 
@@ -140,7 +140,7 @@ describe(commands.CONTAINERTYPE_GET, () => {
 
   it('retrieves the container type by name successfully', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/storage/fileStorage/containerTypes?$filter=name eq '${formatting.encodeQueryParameter(containerTypeName)}'`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/storage/fileStorage/containerTypes?$filter=name eq '${formatting.encodeQueryParameter(containerTypeName)}'`) {
         return {
           value: [
             containerTypeResponse
@@ -157,7 +157,7 @@ describe(commands.CONTAINERTYPE_GET, () => {
 
   it('correctly throws error when container type was not found by name', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/storage/fileStorage/containerTypes?$filter=name eq '${formatting.encodeQueryParameter(containerTypeName)}'`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/storage/fileStorage/containerTypes?$filter=name eq '${formatting.encodeQueryParameter(containerTypeName)}'`) {
         return {
           value: []
         };
@@ -172,7 +172,7 @@ describe(commands.CONTAINERTYPE_GET, () => {
 
   it('correctly prompts when multiple containers found by name', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/storage/fileStorage/containerTypes?$filter=name eq '${formatting.encodeQueryParameter(containerTypeName)}'`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/storage/fileStorage/containerTypes?$filter=name eq '${formatting.encodeQueryParameter(containerTypeName)}'`) {
         return {
           value: [
             containerTypeResponse,

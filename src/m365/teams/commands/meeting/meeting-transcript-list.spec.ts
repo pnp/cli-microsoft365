@@ -213,7 +213,7 @@ describe(commands.MEETING_TRANSCRIPT_LIST, () => {
     sinon.stub(accessToken, 'isAppOnlyAccessToken').returns(false);
 
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/me/onlineMeetings/${meetingId}/transcripts`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/me/onlineMeetings/${meetingId}/transcripts`) {
         return { value: meetingTranscriptsResponse };
       }
       throw 'Invalid request.';
@@ -233,7 +233,7 @@ describe(commands.MEETING_TRANSCRIPT_LIST, () => {
     sinon.stub(accessToken, 'isAppOnlyAccessToken').returns(true);
 
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/users/${userId}/onlineMeetings/${meetingId}/transcripts`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/users/${userId}/onlineMeetings/${meetingId}/transcripts`) {
         return { value: meetingTranscriptsResponse };
       }
       throw 'Invalid request.';
@@ -254,7 +254,7 @@ describe(commands.MEETING_TRANSCRIPT_LIST, () => {
     sinon.stub(accessToken, 'isAppOnlyAccessToken').returns(true);
 
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/users/${userName}/onlineMeetings/${meetingId}/transcripts`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/users/${userName}/onlineMeetings/${meetingId}/transcripts`) {
         return { value: meetingTranscriptsResponse };
       }
       throw 'Invalid request.';
@@ -284,7 +284,7 @@ describe(commands.MEETING_TRANSCRIPT_LIST, () => {
         };
       }
 
-      if (opts.url === `https://graph.microsoft.com/beta/users/${userId}/onlineMeetings/${meetingId}/transcripts`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/users/${userId}/onlineMeetings/${meetingId}/transcripts`) {
         return { value: meetingTranscriptsResponse };
       }
 

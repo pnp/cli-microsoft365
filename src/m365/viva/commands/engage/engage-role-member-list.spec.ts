@@ -117,7 +117,7 @@ describe(commands.ENGAGE_ROLE_MEMBER_LIST, () => {
 
   it(`should get a list of users assigned to a Viva Engage role specified by id`, async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles/${roleId}/members`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles/${roleId}/members`) {
         return {
           "value": [
             {
@@ -160,7 +160,7 @@ describe(commands.ENGAGE_ROLE_MEMBER_LIST, () => {
   it(`should get a list of users assigned to a Viva Engage role specified by names`, async () => {
     sinon.stub(vivaEngage, 'getRoleIdByName').withArgs(roleName).resolves(roleId);
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles/${roleId}/members`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles/${roleId}/members`) {
         return {
           "value": [
             {

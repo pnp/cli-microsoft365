@@ -81,7 +81,7 @@ describe(commands.ENGAGE_ROLE_LIST, () => {
 
   it(`should get a list of Viva Engage roles`, async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles`) {
         return {
           "value": [
             {
@@ -127,7 +127,7 @@ describe(commands.ENGAGE_ROLE_LIST, () => {
 
   it('handles error when retrieving Viva Engage roles failed', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/employeeExperience/roles`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles`) {
         throw { error: { message: 'An error has occurred' } };
       }
       throw `Invalid request`;

@@ -220,7 +220,7 @@ describe(commands.RETENTIONLABEL_ADD, () => {
 
   it('throws error when no retention event type found with name', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if ((opts.url === `https://graph.microsoft.com/beta/security/triggerTypes/retentionEventTypes`)) {
+      if ((opts.url === `https://graph.microsoft.com/v1.0/security/triggerTypes/retentionEventTypes`)) {
         return ({ "value": [] });
       }
 
@@ -241,7 +241,7 @@ describe(commands.RETENTIONLABEL_ADD, () => {
 
   it('adds retention label with all options', async () => {
     sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels`) {
         return requestResponse;
       }
 
@@ -269,7 +269,7 @@ describe(commands.RETENTIONLABEL_ADD, () => {
 
   it('adds retention label with all options and eventTypeName', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
-      if ((opts.url === `https://graph.microsoft.com/beta/security/triggerTypes/retentionEventTypes`)) {
+      if ((opts.url === `https://graph.microsoft.com/v1.0/security/triggerTypes/retentionEventTypes`)) {
         return (eventTypeResponse);
       }
 
@@ -277,7 +277,7 @@ describe(commands.RETENTIONLABEL_ADD, () => {
     });
 
     sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels`) {
         return requestResponse;
       }
 
@@ -306,7 +306,7 @@ describe(commands.RETENTIONLABEL_ADD, () => {
 
   it('adds retention label with all options and eventTypeId', async () => {
     sinon.stub(request, 'post').callsFake(async (opts) => {
-      if (opts.url === `https://graph.microsoft.com/beta/security/labels/retentionLabels`) {
+      if (opts.url === `https://graph.microsoft.com/v1.0/security/labels/retentionLabels`) {
         return requestResponse;
       }
 

@@ -44,67 +44,6 @@ describe(commands.TASK_LIST, () => {
         }
       },
       "appliedCategories": {},
-      "assignments": {}
-    },
-    {
-      "@odata.etag": "W/\"JzEtVGFzayAgQEBAQEBAQEBAQEBAQEBARCc=\"",
-      "planId": "iVPMIgdku0uFlou-KLNg6MkAE1O2",
-      "bucketId": "FtzysDykv0-9s9toWiZhdskAD67z",
-      "title": "Bucket Task 2",
-      "orderHint": "8585763504689506592PK",
-      "assigneePriority": "8585763504089037251",
-      "percentComplete": 0,
-      "startDateTime": null,
-      "createdDateTime": "2021-07-02T20:07:56.5738556Z",
-      "dueDateTime": null,
-      "hasDescription": false,
-      "previewType": "automatic",
-      "completedDateTime": null,
-      "completedBy": null,
-      "referenceCount": 0,
-      "checklistItemCount": 0,
-      "activeChecklistItemCount": 0,
-      "conversationThreadId": null,
-      "id": "BNWGt05mFUq1VV-cdK00aMkAH5nT",
-      "createdBy": {
-        "user": {
-          "displayName": null,
-          "id": "73829096-6f0a-4745-8f72-12a17bacadea"
-        }
-      },
-      "appliedCategories": {},
-      "assignments": {}
-    }
-  ];
-
-  const taskListResponseBetaValue = [
-    {
-      "@odata.etag": "W/\"JzEtVGFzayAgQEBAQEBAQEBAQEBAQEBARCc=\"",
-      "planId": "iVPMIgdku0uFlou-KLNg6MkAE1O2",
-      "bucketId": "FtzysDykv0-9s9toWiZhdskAD67z",
-      "title": "Bucket Task 1",
-      "orderHint": "8585760017701920008P'",
-      "assigneePriority": "",
-      "percentComplete": 0,
-      "startDateTime": null,
-      "createdDateTime": "2021-07-06T20:59:35.4105517Z",
-      "dueDateTime": null,
-      "hasDescription": false,
-      "previewType": "automatic",
-      "completedDateTime": null,
-      "completedBy": null,
-      "referenceCount": 0,
-      "checklistItemCount": 0,
-      "activeChecklistItemCount": 0,
-      "conversationThreadId": null,
-      "id": "KvamtRjaPkmPVy1rEA1r2skAOxcA",
-      "createdBy": {
-        "user": {
-          "displayName": null,
-          "id": "73829096-6f0a-4745-8f72-12a17bacadea"
-        }
-      },
-      "appliedCategories": {},
       "assignments": {},
       "priority": 5
     },
@@ -142,10 +81,6 @@ describe(commands.TASK_LIST, () => {
 
   const taskListResponse: any = {
     "value": taskListResponseValue
-  };
-
-  const taskListBetaResponse: any = {
-    "value": taskListResponseBetaValue
   };
 
   const bucketListResponseValue = [
@@ -241,15 +176,6 @@ describe(commands.TASK_LIST, () => {
       }
       if (opts.url === `https://graph.microsoft.com/v1.0/me/planner/tasks`) {
         return taskListResponse;
-      }
-      if (opts.url === `https://graph.microsoft.com/beta/planner/plans/iVPMIgdku0uFlou-KLNg6MkAE1O2/tasks`) {
-        return taskListBetaResponse;
-      }
-      if (opts.url === `https://graph.microsoft.com/beta/planner/buckets/FtzysDykv0-9s9toWiZhdskAD67z/tasks`) {
-        return taskListBetaResponse;
-      }
-      if (opts.url === `https://graph.microsoft.com/beta/me/planner/tasks`) {
-        return taskListBetaResponse;
       }
       throw 'Invalid Request';
     });
@@ -544,15 +470,6 @@ describe(commands.TASK_LIST, () => {
       if (opts.url === `https://graph.microsoft.com/v1.0/me/planner/tasks?$select=id,title`) {
         return taskListResponse;
       }
-      if (opts.url === `https://graph.microsoft.com/beta/planner/plans/iVPMIgdku0uFlou-KLNg6MkAE1O2/tasks`) {
-        return taskListBetaResponse;
-      }
-      if (opts.url === `https://graph.microsoft.com/beta/planner/buckets/FtzysDykv0-9s9toWiZhdskAD67z/tasks`) {
-        return taskListBetaResponse;
-      }
-      if (opts.url === `https://graph.microsoft.com/beta/me/planner/tasks?$select=id,title`) {
-        return taskListBetaResponse;
-      }
       if (opts.url === `https://graph.microsoft.com/v1.0/planner/plans/iVPMIgdku0uFlou-KLNg6MkAE1O2/buckets?$select=id,name`) {
         return { value: [] };
       }
@@ -582,7 +499,7 @@ describe(commands.TASK_LIST, () => {
     };
 
     await command.action(logger, { options: commandOptionsSchema.parse(options) });
-    assert(loggerLogSpy.calledWith(taskListResponseBetaValue));
+    assert(loggerLogSpy.calledWith(taskListResponseValue));
   });
 
   it('correctly lists planner tasks with planTitle and ownerGroupName', async () => {
@@ -592,7 +509,7 @@ describe(commands.TASK_LIST, () => {
     };
 
     await command.action(logger, { options: commandOptionsSchema.parse(options) });
-    assert(loggerLogSpy.calledWith(taskListResponseBetaValue));
+    assert(loggerLogSpy.calledWith(taskListResponseValue));
   });
 
   it('correctly lists planner tasks with bucketId', async () => {
@@ -601,7 +518,7 @@ describe(commands.TASK_LIST, () => {
     };
 
     await command.action(logger, { options: commandOptionsSchema.parse(options) });
-    assert(loggerLogSpy.calledWith(taskListResponseBetaValue));
+    assert(loggerLogSpy.calledWith(taskListResponseValue));
   });
 
   it('correctly lists planner tasks with bucketName and planId', async () => {
@@ -612,7 +529,7 @@ describe(commands.TASK_LIST, () => {
     };
 
     await command.action(logger, { options: commandOptionsSchema.parse(options) });
-    assert(loggerLogSpy.calledWith(taskListResponseBetaValue));
+    assert(loggerLogSpy.calledWith(taskListResponseValue));
   });
 
   it('correctly lists planner tasks with bucketName, planTitle, and ownerGroupId', async () => {
@@ -623,7 +540,7 @@ describe(commands.TASK_LIST, () => {
     };
 
     await command.action(logger, { options: commandOptionsSchema.parse(options) });
-    assert(loggerLogSpy.calledWith(taskListResponseBetaValue));
+    assert(loggerLogSpy.calledWith(taskListResponseValue));
   });
 
   it('correctly lists planner tasks with bucketName, planTitle, and ownerGroupName', async () => {
@@ -634,7 +551,7 @@ describe(commands.TASK_LIST, () => {
     };
 
     await command.action(logger, { options: commandOptionsSchema.parse(options) });
-    assert(loggerLogSpy.calledWith(taskListResponseBetaValue));
+    assert(loggerLogSpy.calledWith(taskListResponseValue));
   });
 
   it('correctly lists planner tasks with bucketId and rosterId', async () => {
@@ -644,7 +561,7 @@ describe(commands.TASK_LIST, () => {
     };
 
     await command.action(logger, { options: commandOptionsSchema.parse(options) });
-    assert(loggerLogSpy.calledWith(taskListResponseBetaValue));
+    assert(loggerLogSpy.calledWith(taskListResponseValue));
   });
 
   it('correctly handles random API error', async () => {

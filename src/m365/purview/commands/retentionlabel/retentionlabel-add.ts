@@ -81,7 +81,7 @@ class PurviewRetentionLabelAddCommand extends GraphCommand {
 
     if (args.options.retentionTrigger === 'dateOfEvent') {
       const eventTypeId = await this.getEventTypeId(args, logger);
-      requestBody['retentionEventType@odata.bind'] = `https://graph.microsoft.com/beta/security/triggerTypes/retentionEventTypes/${eventTypeId}`;
+      requestBody['retentionEventType@odata.bind'] = `https://graph.microsoft.com/v1.0/security/triggerTypes/retentionEventTypes/${eventTypeId}`;
     }
 
     if (args.options.descriptionForAdmins) {
@@ -109,7 +109,7 @@ class PurviewRetentionLabelAddCommand extends GraphCommand {
     }
 
     const requestOptions: CliRequestOptions = {
-      url: `${this.resource}/beta/security/labels/retentionLabels`,
+      url: `${this.resource}/v1.0/security/labels/retentionLabels`,
       headers: {
         accept: 'application/json;odata.metadata=none'
       },
@@ -135,7 +135,7 @@ class PurviewRetentionLabelAddCommand extends GraphCommand {
       await logger.logToStderr(`Retrieving the event type id for event type ${args.options.eventTypeName}`);
     }
 
-    const eventTypes = await odata.getAllItems(`${this.resource}/beta/security/triggerTypes/retentionEventTypes`);
+    const eventTypes = await odata.getAllItems(`${this.resource}/v1.0/security/triggerTypes/retentionEventTypes`);
     const filteredEventTypes: any = eventTypes.filter((eventType: any) => eventType.displayName === args.options.eventTypeName);
 
     if (filteredEventTypes.length === 0) {

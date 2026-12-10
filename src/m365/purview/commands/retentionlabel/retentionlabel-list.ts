@@ -26,7 +26,7 @@ class PurviewRetentionLabelListCommand extends GraphCommand {
 
   public async commandAction(logger: Logger): Promise<void> {
     try {
-      const items = await odata.getAllItems(`${this.resource}/beta/security/labels/retentionLabels`);
+      const items = await odata.getAllItems(`${this.resource}/v1.0/security/labels/retentionLabels`);
       await logger.log(items);
     }
     catch (err: any) {
