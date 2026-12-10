@@ -28,6 +28,7 @@
 - Do not do conditional output in JSON output mode; use `defaultProperties` for defining default properties in list commands.
 - For commands with multiple options where the user is required to choose one, define these options using a custom Zod validation.
 - Use `async/await` instead of `promise/then`.
+- When the command calls an API that requires a delegated permission not yet covered by `allScopes` in `src/config.ts`, add that scope to `allScopes` (except Viva Engage scopes, which are consented separately via `m365 cli consent`).
 - `npm test` must pass without errors.
 
 ## Documentation
