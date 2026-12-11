@@ -1044,6 +1044,18 @@ describe(commands.LOGIN, () => {
     assert(deactivateStub.called);
   });
 
+  it('starts the login flow when ensure is specified and the CLI is not signed in', async () => {
+    auth.connection.active = false;
+    await command.action(logger, {
+      options: commandOptionsSchema.parse({
+        appId: '00000000-0000-0000-0000-000000000000',
+        tenant: '00000000-0000-0000-0000-000000000000',
+        ensure: true
+      })
+    });
+    assert(deactivateStub.called);
+  });
+
   it('correctly handles error when clearing persisted auth information', async () => {
     sinonUtil.restore(auth.clearConnectionInfo);
     sinon.stub(auth, 'clearConnectionInfo').callsFake(() => Promise.reject('An error has occurred'));
@@ -1096,9 +1108,8 @@ describe(commands.LOGIN, () => {
       } as any), new CommandError('An error has occurred'));
     }
     finally {
-      sinonUtil.restore([
-        auth.clearConnectionInfo
-      ]);
+      sinonUtil.restore(auth.restoreAuth);
+      sinon.stub(auth, 'restoreAuth').resolves();
     }
   });
 
@@ -1109,5 +1120,304 @@ describe(commands.LOGIN, () => {
       authType: 'secret'
     });
     assert.strictEqual(actual.success, false);
+  });
+
+  describe('ensure with connectionName', () => {
+    const appId = '00000000-0000-0000-0000-000000000000';
+    const tenant = '00000000-0000-0000-0000-000000000000';
+    const connectionAppId = '62f53b46-0be3-41a6-9b13-c37fe11c7958';
+    const connectionTenant = '70cf0eca-e1e8-4d78-9d03-62ecf811dfc2';
+    let switchToConnectionStub: sinon.SinonStub;
+    const getConnection = (name: string, expiresOn: string, settings: any = {}): any => ({
+      authType: AuthType.Browser,
+      active: false,
+      name: name,
+      identityName: 'alexw@contoso.com',
+      identityId: '028de82d-7fd9-476e-a9fd-be9714280ff3',
+      identityTenantId: 'db308122-52f3-4241-af92-1734aa6e2e50',
+      appId: connectionAppId,
+      tenant: connectionTenant,
+      cloudType: CloudType.Public,
+      certificateType: CertificateType.Unknown,
+      accessTokens: {
+        'https://graph.microsoft.com': {
+          expiresOn: expiresOn,
+          accessToken: 'abc'
+        }
+      },
+      ...settings
+    });
+    const getFutureDate = (): string => {
+      const future = new Date();
+      future.setSeconds(future.getSeconds() + 10);
+      return future.toISOString();
+    };
+    const getPastDate = (): string => {
+      const past = new Date();
+      past.setSeconds(past.getSeconds() - 1);
+      return past.toISOString();
+    };
+
+    beforeEach(() => {
+      switchToConnectionStub = sinon.stub(auth, 'switchToConnection').resolves();
+      Object.assign(auth.connection, {
+        active: true,
+        name: 'Active',
+        authType: AuthType.DeviceCode,
+        cloudType: CloudType.Public,
+        appId: appId,
+        tenant: tenant,
+        accessTokens: {
+          'https://graph.microsoft.com': {
+            expiresOn: getFutureDate(),
+            accessToken: 'abc'
+          }
+        }
+      });
+    });
+
+    afterEach(() => {
+      sinonUtil.restore(auth.switchToConnection);
+      (auth as any)._allConnections = [];
+    });
+
+    it('passes validation if connection name is already in use and ensure is specified', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate())];
+      const actual = await commandOptionsSchema.safeParseAsync({
+        appId: appId,
+        tenant: tenant,
+        connectionName: 'Contoso',
+        ensure: true
+      });
+      assert.strictEqual(actual.success, true);
+    });
+
+    it('passes validation without appId if the specified connection exists', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate())];
+      const actual = await commandOptionsSchema.safeParseAsync({
+        connectionName: 'Contoso',
+        ensure: true
+      });
+      assert.strictEqual(actual.success, true);
+    });
+
+    it(`fails validation without appId if the specified connection doesn't exist`, async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate())];
+      const actual = await commandOptionsSchema.safeParseAsync({
+        connectionName: 'Fabrikam',
+        ensure: true
+      });
+      assert.strictEqual(actual.success, false);
+    });
+
+    it('switches to the specified connection without starting the login flow when it is signed in', async () => {
+      const connection = getConnection('Contoso', getFutureDate());
+      (auth as any)._allConnections = [connection];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.calledOnceWithExactly(connection));
+      assert(deactivateStub.notCalled);
+    });
+
+    it(`switches to the specified connection and refreshes its access token using the connection's settings when the token expired`, async () => {
+      const connection = getConnection('Contoso', getPastDate());
+      (auth as any)._allConnections = [connection];
+      sinonUtil.restore(auth.ensureAccessToken);
+      const ensureAccessTokenStub = sinon.stub(auth, 'ensureAccessToken').resolves('');
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.calledOnceWithExactly(connection));
+      assert(ensureAccessTokenStub.calledOnce);
+      assert(deactivateStub.notCalled);
+    });
+
+    it(`doesn't switch connections when the specified connection is the active one`, async () => {
+      auth.connection.name = 'Contoso';
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          appId: appId,
+          tenant: tenant,
+          authType: 'deviceCode',
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.notCalled);
+    });
+
+    it('switches to the specified connection in a different cloud than the active one without specifying the cloud', async () => {
+      const connection = getConnection('ContosoGov', getFutureDate(), {
+        cloudType: CloudType.USGovHigh,
+        accessTokens: {
+          'https://graph.microsoft.us': {
+            expiresOn: getFutureDate(),
+            accessToken: 'abc'
+          }
+        }
+      });
+      (auth as any)._allConnections = [connection];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          connectionName: 'ContosoGov',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.calledOnceWithExactly(connection));
+      assert(deactivateStub.notCalled);
+    });
+
+    it(`starts the login flow when the specified cloud differs from the specified connection's cloud`, async () => {
+      (auth as any)._allConnections = [getConnection('ContosoGov', getFutureDate(), { cloudType: CloudType.USGovHigh })];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          cloud: 'Public',
+          connectionName: 'ContosoGov',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.called);
+      assert.strictEqual(auth.connection.cloudType, CloudType.Public);
+      assert.strictEqual(auth.connection.appId, connectionAppId);
+      assert.strictEqual(auth.connection.tenant, connectionTenant);
+    });
+
+    it(`starts the login flow using the specified connection's settings and replaces it when the specified appId differs`, async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate())];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          appId: appId,
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.called);
+      assert.strictEqual(auth.connection.authType, AuthType.Browser);
+      assert.strictEqual(auth.connection.appId, appId);
+      assert.strictEqual(auth.connection.tenant, connectionTenant);
+      assert.strictEqual((auth as any)._allConnections.some((c: any) => c.name === 'Contoso'), false);
+    });
+
+    it(`doesn't reuse the specified connection's credentials when the specified authType differs`, async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Password,
+        userName: 'john.doe@contoso.com',
+        password: 'password'
+      })];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          authType: 'certificate',
+          certificateBase64Encoded: 'base64',
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(deactivateStub.called);
+      assert.strictEqual(auth.connection.authType, AuthType.Certificate);
+      assert.strictEqual(auth.connection.certificate, 'base64');
+      assert.strictEqual(auth.connection.password, undefined);
+      assert.strictEqual(auth.connection.appId, connectionAppId);
+    });
+
+    it('switches to the specified connection using a certificate when no options are specified', async () => {
+      const connection = getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Certificate,
+        certificate: 'base64',
+        thumbprint: 'thumbprint'
+      });
+      (auth as any)._allConnections = [connection];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.calledOnceWithExactly(connection));
+      assert(deactivateStub.notCalled);
+    });
+
+    it('starts the login flow when the specified certificate differs from the specified connection\'s certificate', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Certificate,
+        certificate: 'base64',
+        thumbprint: 'thumbprint'
+      })];
+      sinon.stub(fs, 'existsSync').returns(true);
+      sinon.stub(fs, 'readFileSync').returns('other');
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          certificateFile: 'certificate.pfx',
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.called);
+      assert.strictEqual(auth.connection.thumbprint, 'thumbprint');
+    });
+
+    it(`doesn't reuse the specified connection's certificate when the specified authType differs`, async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Certificate,
+        certificate: 'base64',
+        thumbprint: 'thumbprint'
+      })];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          authType: 'deviceCode',
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.called);
+      assert.strictEqual(auth.connection.authType, AuthType.DeviceCode);
+      assert.strictEqual(auth.connection.appId, connectionAppId);
+    });
+
+    it('starts the login flow when the specified secret differs from the specified connection\'s secret', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Secret,
+        secret: 'secret'
+      })];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          secret: 'newSecret',
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.called);
+      assert.strictEqual(auth.connection.authType, AuthType.Secret);
+      assert.strictEqual(auth.connection.secret, 'newSecret');
+      assert.strictEqual(auth.connection.tenant, connectionTenant);
+    });
+
+    it('starts the login flow when the specified connection does not exist', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate())];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          appId: appId,
+          tenant: tenant,
+          connectionName: 'Fabrikam',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.called);
+      assert.strictEqual(auth.connection.appId, appId);
+      assert.strictEqual((auth as any)._allConnections.length, 1);
+    });
   });
 });

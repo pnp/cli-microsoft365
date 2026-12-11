@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { z } from 'zod';
-import auth, { AccessToken, AuthType, CloudType } from '../../Auth.js';
+import auth, { AccessToken, AuthType, CloudType, Connection } from '../../Auth.js';
 import Command, {
   CommandError, globalOptionsZod
 } from '../../Command.js';
@@ -13,7 +13,7 @@ import commands from './commands.js';
 export const options = z.strictObject({
   ...globalOptionsZod.shape,
   authType: zod.coercedEnum(AuthType).optional().alias('t'),
-  cloud: zod.coercedEnum(CloudType).optional().default(CloudType.Public),
+  cloud: zod.coercedEnum(CloudType).optional(),
   userName: z.string().optional().alias('u'),
   password: z.string().optional().alias('p'),
   certificateFile: z.string().optional().alias('c')
@@ -25,11 +25,7 @@ export const options = z.strictObject({
   appId: z.string().optional(),
   tenant: z.string().optional(),
   secret: z.string().optional().alias('s'),
-  connectionName: z.string()
-    .refine(async name => !(await auth.getAllConnections()).some(c => c.name === name), {
-      error: e => `Connection with name '${e.input}' already exists.`
-    })
-    .optional(),
+  connectionName: z.string().optional(),
   ensure: z.boolean().optional()
 });
 declare type Options = z.infer<typeof options>;
@@ -53,7 +49,12 @@ class LoginCommand extends Command {
 
   public getRefinedSchema(schema: typeof options): z.ZodObject<any> | undefined {
     return schema
-      .refine(options => typeof options.appId !== 'undefined' || cli.getClientId() || options.authType === 'identity' || options.authType === 'federatedIdentity', {
+      .refine(options => typeof options.appId !== 'undefined' ||
+        cli.getClientId() ||
+        options.authType === 'identity' ||
+        options.authType === 'federatedIdentity' ||
+        // when ensuring a stored connection, its appId is used
+        (options.ensure && options.connectionName && auth.getAllConnections().then(connections => connections.some(c => c.name === options.connectionName))), {
         error: `appId is required. TIP: use the "m365 setup" command to configure the default appId.`,
         path: ['appId'],
         params: {
@@ -102,6 +103,12 @@ class LoginCommand extends Command {
         params: {
           customCode: 'required'
         }
+      })
+      .refine(options => options.ensure ||
+        !options.connectionName ||
+        auth.getAllConnections().then(connections => !connections.some(c => c.name === options.connectionName)), {
+        error: e => `Connection with name '${(e.input as Options).connectionName}' already exists.`,
+        path: ['connectionName']
       });
   }
 
@@ -110,9 +117,22 @@ class LoginCommand extends Command {
       await logger.logToStderr(`Logging out from Microsoft 365...`);
     }
 
+    if (args.options.ensure && args.options.connectionName) {
+      const connection = await this.getStoredConnection(args.options.connectionName);
+      if (connection) {
+        await this.ensureStoredConnection(logger, args.options, connection);
+      }
+      else {
+        auth.connection.deactivate();
+        await this.login(logger, args.options);
+      }
+
+      return;
+    }
+
     if (this.shouldLogin(args.options)) {
       auth.connection.deactivate();
-      await this.login(logger, args);
+      await this.login(logger, args.options);
     }
     else {
       await this.ensureAccessToken(logger);
@@ -131,6 +151,65 @@ class LoginCommand extends Command {
     await this.commandAction(logger, args);
   }
 
+  private async getStoredConnection(connectionName: string): Promise<Connection | undefined> {
+    if (auth.connection.active && auth.connection.name === connectionName) {
+      return auth.connection;
+    }
+
+    return (await auth.getAllConnections()).find(c => c.name === connectionName);
+  }
+
+  private async ensureStoredConnection(logger: Logger, options: Options, connection: Connection): Promise<void> {
+    // options that weren't specified are taken from the stored connection
+    // rather than from the CLI configuration, so that the connection is
+    // ensured using its own app, tenant and authentication method
+    const connectionOptions = this.getOptionsFromConnection(options, connection);
+
+    if (this.hasDifferentSettings(connectionOptions, connection, connectionOptions.authType!, connectionOptions.cloud!)) {
+      await this.removeStoredConnection(connection.name!);
+      auth.connection.deactivate();
+      await this.login(logger, connectionOptions);
+      return;
+    }
+
+    if (connection !== auth.connection) {
+      await auth.switchToConnection(connection);
+    }
+
+    // refreshes the access token if it expired, silently if possible
+    await this.ensureAccessToken(logger);
+  }
+
+  private getOptionsFromConnection(options: Options, connection: Connection): Options {
+    const authType = options.authType ?? connection.authType;
+    const sameAuthType = authType === connection.authType;
+    const certificateSpecified = options.certificateFile !== undefined || options.certificateBase64Encoded !== undefined;
+
+    return {
+      ...options,
+      authType: authType,
+      cloud: options.cloud ?? connection.cloudType,
+      appId: options.appId ?? connection.appId,
+      tenant: options.tenant ?? connection.tenant,
+      userName: options.userName ?? (sameAuthType ? connection.userName : undefined),
+      password: options.password ?? (sameAuthType ? connection.password : undefined),
+      secret: options.secret ?? (sameAuthType ? connection.secret : undefined),
+      certificateBase64Encoded: certificateSpecified ? options.certificateBase64Encoded : (sameAuthType ? connection.certificate : undefined),
+      thumbprint: options.thumbprint ?? (sameAuthType ? connection.thumbprint : undefined)
+    };
+  }
+
+  private async removeStoredConnection(connectionName: string): Promise<void> {
+    // getAllConnections returns the cached list that's persisted after
+    // a successful login, so removing the connection here ensures that
+    // the new connection replaces it rather than duplicating its name
+    const allConnections = await auth.getAllConnections();
+    const index = allConnections.findIndex(c => c.name === connectionName);
+    if (index > -1) {
+      allConnections.splice(index, 1);
+    }
+  }
+
   private shouldLogin(options: Options): boolean {
     if (!auth.connection.active) {
       return true;
@@ -141,35 +220,7 @@ class LoginCommand extends Command {
     }
 
     const authType = options.authType || cli.getSettingWithDefaultValue<string>(settingsNames.authType, 'deviceCode') as AuthType;
-    if (authType !== auth.connection.authType) {
-      return true;
-    }
-
-    if (options.cloud !== auth.connection.cloudType) {
-      return true;
-    }
-
-    if (options.appId && options.appId !== auth.connection.appId) {
-      return true;
-    }
-
-    if (options.tenant && options.tenant !== auth.connection.tenant) {
-      return true;
-    }
-
-    if (authType === AuthType.Password && (options.password && options.userName !== auth.connection.userName)) {
-      return true;
-    }
-
-    if (authType === AuthType.Certificate && (options.certificateFile && (auth.connection.certificate !== fs.readFileSync(options.certificateFile as string, 'base64')))) {
-      return true;
-    }
-
-    if (authType === AuthType.Identity && (options.userName && options.userName !== auth.connection.userName)) {
-      return true;
-    }
-
-    if (authType === AuthType.Secret && (options.secret && options.secret !== auth.connection.secret)) {
+    if (this.hasDifferentSettings(options, auth.connection, authType, options.cloud ?? CloudType.Public)) {
       return true;
     }
 
@@ -182,7 +233,39 @@ class LoginCommand extends Command {
       typeof accessToken.expiresOn === 'string' ? new Date(accessToken.expiresOn) : accessToken.expiresOn
       : new Date(0);
 
-    if (expiresOn < now) {
+    return expiresOn < now;
+  }
+
+  private hasDifferentSettings(options: Options, connection: Connection, authType: AuthType, cloud: CloudType): boolean {
+    if (authType !== connection.authType) {
+      return true;
+    }
+
+    if (cloud !== connection.cloudType) {
+      return true;
+    }
+
+    if (options.appId && options.appId !== connection.appId) {
+      return true;
+    }
+
+    if (options.tenant && options.tenant !== connection.tenant) {
+      return true;
+    }
+
+    if (authType === AuthType.Password && (options.password && options.userName !== connection.userName)) {
+      return true;
+    }
+
+    if (authType === AuthType.Certificate && (options.certificateFile && (connection.certificate !== fs.readFileSync(options.certificateFile as string, 'base64')))) {
+      return true;
+    }
+
+    if (authType === AuthType.Identity && (options.userName && options.userName !== connection.userName)) {
+      return true;
+    }
+
+    if (authType === AuthType.Secret && (options.secret && options.secret !== connection.secret)) {
       return true;
     }
 
@@ -217,31 +300,31 @@ class LoginCommand extends Command {
       cli.getConfig().get(settingsNames.clientCertificateBase64Encoded);
   };
 
-  private async login(logger: Logger, args: CommandArgs): Promise<void> {
+  private async login(logger: Logger, options: Options): Promise<void> {
     if (this.verbose) {
       await logger.logToStderr(`Signing in to Microsoft 365...`);
     }
 
-    const authType = args.options.authType || cli.getSettingWithDefaultValue<string>(settingsNames.authType, 'deviceCode');
-    auth.connection.appId = args.options.appId || cli.getClientId();
-    auth.connection.tenant = args.options.tenant || cli.getTenant();
-    auth.connection.name = args.options.connectionName;
+    const authType = options.authType || cli.getSettingWithDefaultValue<string>(settingsNames.authType, 'deviceCode');
+    auth.connection.appId = options.appId || cli.getClientId();
+    auth.connection.tenant = options.tenant || cli.getTenant();
+    auth.connection.name = options.connectionName;
 
     switch (authType) {
       case 'password':
         auth.connection.authType = AuthType.Password;
-        auth.connection.userName = args.options.userName;
-        auth.connection.password = args.options.password;
+        auth.connection.userName = options.userName;
+        auth.connection.password = options.password;
         break;
       case 'certificate':
         auth.connection.authType = AuthType.Certificate;
-        auth.connection.certificate = this.getCertificate(args.options);
-        auth.connection.thumbprint = args.options.thumbprint;
-        auth.connection.password = args.options.password ?? cli.getConfig().get(settingsNames.clientCertificatePassword);
+        auth.connection.certificate = this.getCertificate(options);
+        auth.connection.thumbprint = options.thumbprint;
+        auth.connection.password = options.password ?? cli.getConfig().get(settingsNames.clientCertificatePassword);
         break;
       case 'identity':
         auth.connection.authType = AuthType.Identity;
-        auth.connection.userName = args.options.userName;
+        auth.connection.userName = options.userName;
         break;
       case 'federatedIdentity':
         auth.connection.authType = AuthType.FederatedIdentity;
@@ -251,11 +334,11 @@ class LoginCommand extends Command {
         break;
       case 'secret':
         auth.connection.authType = AuthType.Secret;
-        auth.connection.secret = args.options.secret || cli.getConfig().get(settingsNames.clientSecret);
+        auth.connection.secret = options.secret || cli.getConfig().get(settingsNames.clientSecret);
         break;
     }
 
-    auth.connection.cloudType = args.options.cloud;
+    auth.connection.cloudType = options.cloud ?? CloudType.Public;
     await this.ensureAccessToken(logger);
 
     const details = auth.getConnectionDetails(auth.connection);
