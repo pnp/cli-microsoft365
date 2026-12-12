@@ -33,6 +33,27 @@ m365 teams channel member list [options]
 
 <Global />
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions            |
+  |-----------------|------------------------|
+  | Microsoft Graph | ChannelMember.Read.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions              |
+  |-----------------|--------------------------|
+  | Microsoft Graph | ChannelMember.Read.Group |
+
+  </TabItem>
+</Tabs>
+
+If `teamName` is used, `Team.ReadBasic.All` is also required. If `channelName` is used, delegated authentication also requires `Channel.ReadBasic.All`, while application authentication also requires `ChannelSettings.Read.Group`.
+
 ## Examples
   
 List the members of a specified Microsoft Teams team with the specified id and channel with the specified id.

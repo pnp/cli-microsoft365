@@ -1,4 +1,6 @@
 import Global from '../../_global.mdx';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # teams channel member add
 
@@ -42,6 +44,27 @@ m365 teams channel member add [options]
 At least one owner must be assigned to a private or shared channel.
 
 You can only add members and owners of a team to a private channel.
+
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions                 |
+  |-----------------|-----------------------------|
+  | Microsoft Graph | ChannelMember.ReadWrite.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                   |
+  |-----------------|-------------------------------|
+  | Microsoft Graph | ChannelMember.ReadWrite.Group |
+
+  </TabItem>
+</Tabs>
+
+If `teamName` is used, `Team.ReadBasic.All` is also required. If `channelName` is used, delegated authentication also requires `Channel.ReadBasic.All`, while application authentication also requires `ChannelSettings.Read.Group`. If `userDisplayNames` is used, delegated authentication also requires `User.ReadBasic.All`, while application authentication also requires `User.Read.All`.
 
 ## Examples
 
