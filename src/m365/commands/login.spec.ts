@@ -1,4 +1,5 @@
 import assert from 'assert';
+import { InteractionRequiredAuthError } from '@azure/msal-node';
 import Configstore from 'configstore';
 import fs from 'fs';
 import sinon from 'sinon';
@@ -399,8 +400,8 @@ describe(commands.LOGIN, () => {
     assert.strictEqual(actual.success, false);
   });
 
-  it('fails validation if authType is set to password and userName and password not specified', () => {
-    const actual = commandOptionsSchema.safeParse({
+  it('fails validation if authType is set to password and userName and password not specified', async () => {
+    const actual = await commandOptionsSchema.safeParseAsync({
       appId: '00000000-0000-0000-0000-000000000000',
       tenant: '00000000-0000-0000-0000-000000000000',
       authType: 'password'
@@ -408,8 +409,8 @@ describe(commands.LOGIN, () => {
     assert.strictEqual(actual.success, false);
   });
 
-  it('fails validation if authType is set to password and userName not specified', () => {
-    const actual = commandOptionsSchema.safeParse({
+  it('fails validation if authType is set to password and userName not specified', async () => {
+    const actual = await commandOptionsSchema.safeParseAsync({
       appId: '00000000-0000-0000-0000-000000000000',
       tenant: '00000000-0000-0000-0000-000000000000',
       authType: 'password',
@@ -418,8 +419,8 @@ describe(commands.LOGIN, () => {
     assert.strictEqual(actual.success, false);
   });
 
-  it('fails validation if authType is set to password and password not specified', () => {
-    const actual = commandOptionsSchema.safeParse({
+  it('fails validation if authType is set to password and password not specified', async () => {
+    const actual = await commandOptionsSchema.safeParseAsync({
       appId: '00000000-0000-0000-0000-000000000000',
       tenant: '00000000-0000-0000-0000-000000000000',
       authType: 'password',
@@ -440,8 +441,8 @@ describe(commands.LOGIN, () => {
     assert.strictEqual(actual.success, false);
   });
 
-  it('fails validation if authType is set to certificate and neither certificateFile nor certificateBase64Encoded are specified', () => {
-    const actual = commandOptionsSchema.safeParse({
+  it('fails validation if authType is set to certificate and neither certificateFile nor certificateBase64Encoded are specified', async () => {
+    const actual = await commandOptionsSchema.safeParseAsync({
       appId: '00000000-0000-0000-0000-000000000000',
       tenant: '00000000-0000-0000-0000-000000000000',
       authType: 'certificate'
@@ -1113,8 +1114,8 @@ describe(commands.LOGIN, () => {
     }
   });
 
-  it('fails validation if authType is set to secret and secret option is not specified', () => {
-    const actual = commandOptionsSchema.safeParse({
+  it('fails validation if authType is set to secret and secret option is not specified', async () => {
+    const actual = await commandOptionsSchema.safeParseAsync({
       appId: '00000000-0000-0000-0000-000000000000',
       tenant: '00000000-0000-0000-0000-000000000000',
       authType: 'secret'
@@ -1192,6 +1193,60 @@ describe(commands.LOGIN, () => {
       assert.strictEqual(actual.success, true);
     });
 
+    it('passes validation using a secret from a stored connection when the authType matches', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Secret,
+        secret: 'secret'
+      })];
+      const actual = await commandOptionsSchema.safeParseAsync({
+        authType: 'secret',
+        connectionName: 'Contoso',
+        ensure: true
+      });
+      assert.strictEqual(actual.success, true);
+    });
+
+    it('passes validation using a username and password from a stored connection when the authType matches', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Password,
+        userName: 'john.doe@contoso.com',
+        password: 'password'
+      })];
+      const actual = await commandOptionsSchema.safeParseAsync({
+        authType: 'password',
+        connectionName: 'Contoso',
+        ensure: true
+      });
+      assert.strictEqual(actual.success, true);
+    });
+
+    it('passes validation using a certificate from a stored connection when the authType matches', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Certificate,
+        certificate: 'base64'
+      })];
+      const actual = await commandOptionsSchema.safeParseAsync({
+        authType: 'certificate',
+        connectionName: 'Contoso',
+        ensure: true
+      });
+      assert.strictEqual(actual.success, true);
+    });
+
+    it('fails validation without credentials when changing the stored connection authType', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Password,
+        userName: 'john.doe@contoso.com',
+        password: 'password'
+      })];
+      const actual = await commandOptionsSchema.safeParseAsync({
+        authType: 'secret',
+        connectionName: 'Contoso',
+        ensure: true
+      });
+      assert.strictEqual(actual.success, false);
+    });
+
     it('passes validation without appId if the specified connection exists', async () => {
       (auth as any)._allConnections = [getConnection('Contoso', getFutureDate())];
       const actual = await commandOptionsSchema.safeParseAsync({
@@ -1220,6 +1275,56 @@ describe(commands.LOGIN, () => {
         })
       });
       assert(switchToConnectionStub.calledOnceWithExactly(connection));
+      assert(deactivateStub.notCalled);
+    });
+
+    it('starts the interactive login flow when silent token refresh requires interaction', async () => {
+      const connection = getConnection('Contoso', getPastDate());
+      (auth as any)._allConnections = [connection];
+      sinonUtil.restore(auth.ensureAccessToken);
+      const ensureAccessTokenStub = sinon.stub(auth, 'ensureAccessToken');
+      ensureAccessTokenStub.onFirstCall().rejects(new InteractionRequiredAuthError('interaction_required', 'correlation-id'));
+      ensureAccessTokenStub.onSecondCall().resolves('');
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert.strictEqual(ensureAccessTokenStub.callCount, 2);
+      assert(deactivateStub.calledOnce);
+      assert.strictEqual(auth.connection.name, 'Contoso');
+    });
+
+    it('starts the device code login flow when silent token refresh requires interaction', async () => {
+      const connection = getConnection('Contoso', getPastDate(), { authType: AuthType.DeviceCode });
+      (auth as any)._allConnections = [connection];
+      sinonUtil.restore(auth.ensureAccessToken);
+      const ensureAccessTokenStub = sinon.stub(auth, 'ensureAccessToken');
+      ensureAccessTokenStub.onFirstCall().rejects(new InteractionRequiredAuthError('interaction_required', 'correlation-id'));
+      ensureAccessTokenStub.onSecondCall().resolves('');
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert.strictEqual(ensureAccessTokenStub.callCount, 2);
+      assert(deactivateStub.calledOnce);
+      assert.strictEqual(auth.connection.authType, AuthType.DeviceCode);
+    });
+
+    it('propagates unrelated errors when refreshing the stored connection token', async () => {
+      const connection = getConnection('Contoso', getPastDate());
+      (auth as any)._allConnections = [connection];
+      sinonUtil.restore(auth.ensureAccessToken);
+      sinon.stub(auth, 'ensureAccessToken').rejects(new Error('Authentication failed'));
+      await assert.rejects(command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      }), /Authentication failed/);
       assert(deactivateStub.notCalled);
     });
 
@@ -1363,7 +1468,27 @@ describe(commands.LOGIN, () => {
       });
       assert(switchToConnectionStub.notCalled);
       assert(deactivateStub.called);
-      assert.strictEqual(auth.connection.thumbprint, 'thumbprint');
+      assert.strictEqual(auth.connection.thumbprint, undefined);
+    });
+
+    it('starts the login flow when the specified base64 certificate differs from the specified connection certificate', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Certificate,
+        certificate: 'base64',
+        thumbprint: 'thumbprint'
+      })];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({
+          certificateBase64Encoded: 'other',
+          thumbprint: 'otherThumbprint',
+          connectionName: 'Contoso',
+          ensure: true
+        })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.called);
+      assert.strictEqual(auth.connection.certificate, 'other');
+      assert.strictEqual(auth.connection.thumbprint, 'otherThumbprint');
     });
 
     it(`doesn't reuse the specified connection's certificate when the specified authType differs`, async () => {

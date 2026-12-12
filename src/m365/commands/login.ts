@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { InteractionRequiredAuthError } from '@azure/msal-node';
 import { z } from 'zod';
 import auth, { AccessToken, AuthType, CloudType, Connection } from '../../Auth.js';
 import Command, {
@@ -61,14 +62,16 @@ class LoginCommand extends Command {
           customCode: 'required'
         }
       })
-      .refine(options => options.authType !== 'password' || options.userName, {
+      .refine(options => options.authType !== 'password' || options.userName ||
+        this.hasStoredConnectionCredential(options, AuthType.Password, connection => !!connection.userName), {
         error: 'Username is required when using password authentication.',
         path: ['userName'],
         params: {
           customCode: 'required'
         }
       })
-      .refine(options => options.authType !== 'password' || options.password, {
+      .refine(options => options.authType !== 'password' || options.password ||
+        this.hasStoredConnectionCredential(options, AuthType.Password, connection => !!connection.password), {
         error: 'Password is required when using password authentication.',
         path: ['password'],
         params: {
@@ -87,7 +90,8 @@ class LoginCommand extends Command {
         options.certificateFile ||
         options.certificateBase64Encoded ||
         cli.getConfig().get(settingsNames.clientCertificateFile) ||
-        cli.getConfig().get(settingsNames.clientCertificateBase64Encoded), {
+        cli.getConfig().get(settingsNames.clientCertificateBase64Encoded) ||
+        this.hasStoredConnectionCredential(options, AuthType.Certificate, connection => !!connection.certificate), {
         error: 'Specify either certificateFile or certificateBase64Encoded.',
         path: ['certificateFile'],
         params: {
@@ -97,7 +101,8 @@ class LoginCommand extends Command {
       })
       .refine(options => options.authType !== 'secret' ||
         options.secret ||
-        cli.getConfig().get(settingsNames.clientSecret), {
+        cli.getConfig().get(settingsNames.clientSecret) ||
+        this.hasStoredConnectionCredential(options, AuthType.Secret, connection => !!connection.secret), {
         error: 'Secret is required when using secret authentication.',
         path: ['secret'],
         params: {
@@ -159,6 +164,15 @@ class LoginCommand extends Command {
     return (await auth.getAllConnections()).find(c => c.name === connectionName);
   }
 
+  private async hasStoredConnectionCredential(options: Options, authType: AuthType, predicate: (connection: Connection) => boolean): Promise<boolean> {
+    if (!options.ensure || !options.connectionName) {
+      return false;
+    }
+
+    const connection = await this.getStoredConnection(options.connectionName);
+    return connection?.authType === authType && predicate(connection);
+  }
+
   private async ensureStoredConnection(logger: Logger, options: Options, connection: Connection): Promise<void> {
     // options that weren't specified are taken from the stored connection
     // rather than from the CLI configuration, so that the connection is
@@ -177,7 +191,19 @@ class LoginCommand extends Command {
     }
 
     // refreshes the access token if it expired, silently if possible
-    await this.ensureAccessToken(logger);
+    try {
+      await this.ensureAccessToken(logger, true);
+    }
+    catch (error: unknown) {
+      if (!(error instanceof InteractionRequiredAuthError) ||
+        (connectionOptions.authType !== AuthType.Browser && connectionOptions.authType !== AuthType.DeviceCode)) {
+        throw error;
+      }
+
+      await this.removeStoredConnection(connection.name!);
+      auth.connection.deactivate();
+      await this.login(logger, connectionOptions);
+    }
   }
 
   private getOptionsFromConnection(options: Options, connection: Connection): Options {
@@ -195,7 +221,7 @@ class LoginCommand extends Command {
       password: options.password ?? (sameAuthType ? connection.password : undefined),
       secret: options.secret ?? (sameAuthType ? connection.secret : undefined),
       certificateBase64Encoded: certificateSpecified ? options.certificateBase64Encoded : (sameAuthType ? connection.certificate : undefined),
-      thumbprint: options.thumbprint ?? (sameAuthType ? connection.thumbprint : undefined)
+      thumbprint: options.thumbprint ?? (!certificateSpecified && sameAuthType ? connection.thumbprint : undefined)
     };
   }
 
@@ -257,7 +283,10 @@ class LoginCommand extends Command {
       return true;
     }
 
-    if (authType === AuthType.Certificate && (options.certificateFile && (connection.certificate !== fs.readFileSync(options.certificateFile as string, 'base64')))) {
+    const certificate = options.certificateFile ?
+      fs.readFileSync(options.certificateFile, 'base64') :
+      options.certificateBase64Encoded;
+    if (authType === AuthType.Certificate && certificate && connection.certificate !== certificate) {
       return true;
     }
 
@@ -272,7 +301,7 @@ class LoginCommand extends Command {
     return false;
   }
 
-  private async ensureAccessToken(logger: Logger): Promise<void> {
+  private async ensureAccessToken(logger: Logger, preserveError: boolean = false): Promise<void> {
     try {
       await auth.ensureAccessToken(auth.defaultResource, logger, this.debug);
       auth.connection.active = true;
@@ -282,6 +311,10 @@ class LoginCommand extends Command {
         await logger.logToStderr('Error:');
         await logger.logToStderr(error);
         await logger.logToStderr('');
+      }
+
+      if (preserveError) {
+        throw error;
       }
 
       throw new CommandError(error.message);
