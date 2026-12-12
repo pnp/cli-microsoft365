@@ -298,6 +298,11 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: 'doc',
+              label: 'app credential list',
+              id: 'cmd/entra/app/app-credential-list'
+            },
+            {
+              type: 'doc',
               label: 'app permission add',
               id: 'cmd/entra/app/app-permission-add'
             },
