@@ -43,6 +43,27 @@ This command does only support delegated permissions.
 
 You can only restore Microsoft Teams messages that you created yourself.
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions              |
+  |-----------------|--------------------------|
+  | Microsoft Graph | ChannelMessage.ReadWrite |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  This command does not support application permissions.
+
+  </TabItem>
+</Tabs>
+
+If the `teamName` option is used, the permission `Team.ReadBasic.All` is also required.
+
+If the `channelName` option is used, `Channel.ReadBasic.All` is also required to resolve the channel ID.
+
 ## Examples
 
 Restore a deleted message by using IDs
