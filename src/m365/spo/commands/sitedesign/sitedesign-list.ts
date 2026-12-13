@@ -6,10 +6,18 @@ import { spo } from '../../../../utils/spo.js';
 import SpoCommand from '../../../base/SpoCommand.js';
 import commands from '../../commands.js';
 import { SiteDesign } from './SiteDesign.js';
+import { getBuiltInSiteDesignTemplateName } from './BuiltInSiteDesigns.js';
 
 export const options = z.strictObject({
-  ...globalOptionsZod.shape
+  ...globalOptionsZod.shape,
+  builtIn: z.boolean().optional().alias('b')
 });
+
+declare type Options = z.infer<typeof options>;
+
+interface CommandArgs {
+  options: Options;
+}
 
 class SpoSiteDesignListCommand extends SpoCommand {
   public get name(): string {
@@ -25,10 +33,10 @@ class SpoSiteDesignListCommand extends SpoCommand {
   }
 
   public defaultProperties(): string[] | undefined {
-    return ['Id', 'IsDefault', 'Title', 'Version', 'WebTemplate'];
+    return ['Id', 'IsDefault', 'Title', 'Version', 'WebTemplate', 'Template'];
   }
 
-  public async commandAction(logger: Logger): Promise<void> {
+  public async commandAction(logger: Logger, args: CommandArgs): Promise<void> {
     try {
       const spoUrl: string = await spo.getSpoUrl(logger, this.debug);
       const requestOptions: any = {
@@ -38,8 +46,23 @@ class SpoSiteDesignListCommand extends SpoCommand {
         },
         responseType: 'json'
       };
+
+      if (args.options.builtIn) {
+        requestOptions.headers['content-type'] = 'application/json;charset=utf-8';
+        requestOptions.data = { store: 1 };
+      }
+
       const res: { value: SiteDesign[] } = await request.post(requestOptions);
-      await logger.log(res.value);
+
+      if (args.options.builtIn) {
+        await logger.log(res.value.map(siteDesign => ({
+          ...siteDesign,
+          Template: getBuiltInSiteDesignTemplateName(siteDesign.Id)
+        })));
+      }
+      else {
+        await logger.log(res.value);
+      }
     }
     catch (err: any) {
       this.handleRejectedODataJsonPromise(err);
