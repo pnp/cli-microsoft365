@@ -194,7 +194,7 @@ export class Auth {
     }
   }
 
-  public async ensureAccessToken(resource: string, logger: Logger, debug: boolean = false, fetchNew: boolean = false): Promise<string> {
+  public async ensureAccessToken(resource: string, logger: Logger, debug: boolean = false, fetchNew: boolean = false, replaceNamedConnection: boolean = false): Promise<string> {
     const now: Date = new Date();
     const accessToken: AccessToken | undefined = this.connection.accessTokens[resource];
     const expiresOn: Date = accessToken && accessToken.expiresOn ?
@@ -281,21 +281,29 @@ export class Auth {
       }
     }
 
+    // the oid claim is not available on app-only access tokens issued while
+    // the service principal hasn't been provisioned in the tenant yet. Fall
+    // back to the appId so that the connection still has a valid identity
+    const identityId = accessTokenUtil.accessToken.getUserIdFromAccessToken(response.accessToken) || this.connection.appId;
+    const identityTenantId = accessTokenUtil.accessToken.getTenantIdFromAccessToken(response.accessToken);
+    if (replaceNamedConnection && (identityId !== this.connection.identityId || identityTenantId !== this.connection.identityTenantId)) {
+      this.connection.accessTokens = {};
+      this.connection.spoUrl = undefined;
+      this.connection.spoTenantId = undefined;
+    }
+
     this.connection.accessTokens[resource] = {
       expiresOn: response.expiresOn,
       accessToken: response.accessToken
     };
     this.connection.active = true;
     this.connection.identityName = accessTokenUtil.accessToken.getUserNameFromAccessToken(response.accessToken);
-    // the oid claim is not available on app-only access tokens issued while
-    // the service principal hasn't been provisioned in the tenant yet. Fall
-    // back to the appId so that the connection still has a valid identity
-    this.connection.identityId = accessTokenUtil.accessToken.getUserIdFromAccessToken(response.accessToken) || this.connection.appId;
-    this.connection.identityTenantId = accessTokenUtil.accessToken.getTenantIdFromAccessToken(response.accessToken);
+    this.connection.identityId = identityId;
+    this.connection.identityTenantId = identityTenantId;
     this.connection.name = this.connection.name || this.connection.identityId;
 
     try {
-      await this.storeConnectionInfo();
+      await this.storeConnectionInfo(replaceNamedConnection);
     }
     catch (ex: any) {
       // error could happen due to an issue with persisting the access
@@ -909,7 +917,7 @@ export class Auth {
     return JSON.parse(json);
   }
 
-  public async storeConnectionInfo(): Promise<void> {
+  public async storeConnectionInfo(replaceNamedConnection: boolean = false): Promise<void> {
     const connectionStorage = this.getConnectionStorage();
     await connectionStorage.set(JSON.stringify(this.connection));
 
@@ -917,9 +925,10 @@ export class Auth {
 
     if (this.connection.active) {
       allConnections = allConnections.filter(c =>
-        c.identityId !== this.connection.identityId ||
-        c.appId !== this.connection.appId ||
-        c.tenant !== this.connection.tenant);
+        !(replaceNamedConnection && c.name === this.connection.name) && (
+          c.identityId !== this.connection.identityId ||
+          c.appId !== this.connection.appId ||
+          c.tenant !== this.connection.tenant));
       allConnections.forEach(c => c.active = false);
       allConnections = [{ ...this.connection as any }, ...allConnections];
     }
