@@ -179,7 +179,7 @@ class LoginCommand extends Command {
     // ensured using its own app, tenant and authentication method
     const connectionOptions = this.getOptionsFromConnection(options, connection);
 
-    if (this.hasDifferentSettings(connectionOptions, connection, connectionOptions.authType!, connectionOptions.cloud!)) {
+    if (this.hasDifferentSettings(options, connection, connectionOptions.authType!, connectionOptions.cloud!)) {
       await this.removeStoredConnection(connection.name!);
       auth.connection.deactivate();
       await this.login(logger, connectionOptions);
@@ -196,7 +196,9 @@ class LoginCommand extends Command {
     }
     catch (error: unknown) {
       if (!(error instanceof InteractionRequiredAuthError) ||
-        (connectionOptions.authType !== AuthType.Browser && connectionOptions.authType !== AuthType.DeviceCode)) {
+        (connectionOptions.authType !== AuthType.Browser &&
+          connectionOptions.authType !== AuthType.DeviceCode &&
+          connectionOptions.authType !== AuthType.Password)) {
         throw error;
       }
 
@@ -279,15 +281,21 @@ class LoginCommand extends Command {
       return true;
     }
 
-    if (authType === AuthType.Password && (options.password && options.userName !== connection.userName)) {
+    const passwordChanged = options.password !== undefined && options.password !== connection.password;
+    if (authType === AuthType.Password &&
+      (passwordChanged || (options.userName !== undefined && options.userName !== connection.userName))) {
       return true;
     }
 
-    const certificate = options.certificateFile ?
-      fs.readFileSync(options.certificateFile, 'base64') :
-      options.certificateBase64Encoded;
-    if (authType === AuthType.Certificate && certificate && connection.certificate !== certificate) {
-      return true;
+    if (authType === AuthType.Certificate) {
+      const certificate = options.certificateFile ?
+        fs.readFileSync(options.certificateFile, 'base64') :
+        options.certificateBase64Encoded;
+      if (passwordChanged ||
+        (options.thumbprint !== undefined && options.thumbprint !== connection.thumbprint) ||
+        (certificate !== undefined && certificate !== connection.certificate)) {
+        return true;
+      }
     }
 
     if (authType === AuthType.Identity && (options.userName && options.userName !== connection.userName)) {

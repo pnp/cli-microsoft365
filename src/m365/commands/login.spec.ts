@@ -3,7 +3,7 @@ import { InteractionRequiredAuthError } from '@azure/msal-node';
 import Configstore from 'configstore';
 import fs from 'fs';
 import sinon from 'sinon';
-import auth, { AuthType, CertificateType, CloudType } from '../../Auth.js';
+import auth, { AuthType, CertificateType, CloudType, Connection } from '../../Auth.js';
 import { CommandArgs, CommandError } from '../../Command.js';
 import { CommandInfo } from '../../cli/CommandInfo.js';
 import { Logger } from '../../cli/Logger.js';
@@ -1129,7 +1129,7 @@ describe(commands.LOGIN, () => {
     const connectionAppId = '62f53b46-0be3-41a6-9b13-c37fe11c7958';
     const connectionTenant = '70cf0eca-e1e8-4d78-9d03-62ecf811dfc2';
     let switchToConnectionStub: sinon.SinonStub;
-    const getConnection = (name: string, expiresOn: string, settings: any = {}): any => ({
+    const getConnection = (name: string, expiresOn: string, settings: Partial<Omit<Connection, 'deactivate'>> = {}): Omit<Connection, 'deactivate'> => ({
       authType: AuthType.Browser,
       active: false,
       name: name,
@@ -1160,7 +1160,10 @@ describe(commands.LOGIN, () => {
     };
 
     beforeEach(() => {
-      switchToConnectionStub = sinon.stub(auth, 'switchToConnection').resolves();
+      switchToConnectionStub = sinon.stub(auth, 'switchToConnection').callsFake(async connection => {
+        Connection.prototype.deactivate.call(auth.connection);
+        Object.assign(auth.connection, connection, { active: true });
+      });
       Object.assign(auth.connection, {
         active: true,
         name: 'Active',
@@ -1314,6 +1317,46 @@ describe(commands.LOGIN, () => {
       assert.strictEqual(auth.connection.authType, AuthType.DeviceCode);
     });
 
+    it('retries password sign-in with the stored credentials when silent refresh requires interaction', async () => {
+      const connection = getConnection('Contoso', getPastDate(), {
+        authType: AuthType.Password,
+        userName: 'john.doe@contoso.com',
+        password: 'storedPassword'
+      });
+      (auth as any)._allConnections = [connection];
+      deactivateStub.callThrough();
+      sinonUtil.restore(auth.ensureAccessToken);
+      const ensureAccessTokenStub = sinon.stub(auth, 'ensureAccessToken');
+      ensureAccessTokenStub.onFirstCall().rejects(new InteractionRequiredAuthError('interaction_required', 'correlation-id'));
+      ensureAccessTokenStub.onSecondCall().callsFake(async () => {
+        assert.strictEqual(auth.connection.active, false);
+        assert.strictEqual(auth.connection.authType, AuthType.Password);
+        assert.strictEqual(auth.connection.userName, connection.userName);
+        assert.strictEqual(auth.connection.password, connection.password);
+        auth.connection.identityName = connection.identityName;
+        auth.connection.identityId = connection.identityId;
+        auth.connection.identityTenantId = connection.identityTenantId;
+        return '';
+      });
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({ connectionName: 'Contoso', ensure: true })
+      });
+      assert.strictEqual(ensureAccessTokenStub.callCount, 2);
+      assert(deactivateStub.calledOnce);
+    });
+
+    it('does not retry application sign-in when token acquisition throws an interaction-required error', async () => {
+      (auth as any)._allConnections = [getConnection('Contoso', getPastDate(), { authType: AuthType.Secret, secret: 'secret' })];
+      const error = new InteractionRequiredAuthError('interaction_required', 'correlation-id');
+      sinonUtil.restore(auth.ensureAccessToken);
+      const ensureAccessTokenStub = sinon.stub(auth, 'ensureAccessToken').rejects(error);
+      await assert.rejects(command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({ connectionName: 'Contoso', ensure: true })
+      }), actual => actual === error);
+      assert(ensureAccessTokenStub.calledOnce);
+      assert(deactivateStub.notCalled);
+    });
+
     it('propagates unrelated errors when refreshing the stored connection token', async () => {
       const connection = getConnection('Contoso', getPastDate());
       (auth as any)._allConnections = [connection];
@@ -1332,7 +1375,13 @@ describe(commands.LOGIN, () => {
       const connection = getConnection('Contoso', getPastDate());
       (auth as any)._allConnections = [connection];
       sinonUtil.restore(auth.ensureAccessToken);
-      const ensureAccessTokenStub = sinon.stub(auth, 'ensureAccessToken').resolves('');
+      const ensureAccessTokenStub = sinon.stub(auth, 'ensureAccessToken').callsFake(async () => {
+        assert.strictEqual(auth.connection.name, connection.name);
+        assert.strictEqual(auth.connection.appId, connectionAppId);
+        assert.strictEqual(auth.connection.tenant, connectionTenant);
+        assert.strictEqual(auth.connection.authType, AuthType.Browser);
+        return '';
+      });
       await command.action(logger, {
         options: await commandOptionsSchema.parseAsync({
           connectionName: 'Contoso',
@@ -1370,6 +1419,13 @@ describe(commands.LOGIN, () => {
         }
       });
       (auth as any)._allConnections = [connection];
+      sinonUtil.restore(auth.ensureAccessToken);
+      const ensureAccessTokenStub = sinon.stub(auth, 'ensureAccessToken').callsFake(async resource => {
+        assert.strictEqual(resource, 'https://graph.microsoft.us');
+        assert.strictEqual(auth.connection.name, connection.name);
+        assert.strictEqual(auth.connection.cloudType, CloudType.USGovHigh);
+        return '';
+      });
       await command.action(logger, {
         options: await commandOptionsSchema.parseAsync({
           connectionName: 'ContosoGov',
@@ -1377,6 +1433,7 @@ describe(commands.LOGIN, () => {
         })
       });
       assert(switchToConnectionStub.calledOnceWithExactly(connection));
+      assert(ensureAccessTokenStub.calledOnce);
       assert(deactivateStub.notCalled);
     });
 
@@ -1490,6 +1547,41 @@ describe(commands.LOGIN, () => {
       assert.strictEqual(auth.connection.certificate, 'other');
       assert.strictEqual(auth.connection.thumbprint, 'otherThumbprint');
     });
+
+    it('starts the login flow when only the password of the stored password connection changes', async () => {
+      const connection = getConnection('Contoso', getFutureDate(), {
+        authType: AuthType.Password,
+        userName: 'john.doe@contoso.com',
+        password: 'storedPassword'
+      });
+      (auth as any)._allConnections = [connection];
+      await command.action(logger, {
+        options: await commandOptionsSchema.parseAsync({ connectionName: 'Contoso', ensure: true, password: 'newPassword' })
+      });
+      assert(switchToConnectionStub.notCalled);
+      assert(deactivateStub.calledOnce);
+      assert.strictEqual(auth.connection.userName, connection.userName);
+      assert.strictEqual(auth.connection.password, 'newPassword');
+    });
+
+    for (const [option, value] of [['password', ''], ['thumbprint', 'newThumbprint']] as const) {
+      it(`starts the login flow when only the stored certificate ${option} changes`, async () => {
+        const connection = getConnection('Contoso', getFutureDate(), {
+          authType: AuthType.Certificate,
+          certificate: 'base64',
+          password: 'storedPassword',
+          thumbprint: 'storedThumbprint'
+        });
+        (auth as any)._allConnections = [connection];
+        await command.action(logger, {
+          options: await commandOptionsSchema.parseAsync({ connectionName: 'Contoso', ensure: true, [option]: value })
+        });
+        assert(switchToConnectionStub.notCalled);
+        assert(deactivateStub.calledOnce);
+        assert.strictEqual(auth.connection.certificate, connection.certificate);
+        assert.strictEqual(auth.connection[option], value);
+      });
+    }
 
     it(`doesn't reuse the specified connection's certificate when the specified authType differs`, async () => {
       (auth as any)._allConnections = [getConnection('Contoso', getFutureDate(), {
