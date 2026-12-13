@@ -1389,7 +1389,7 @@ describe(commands.LOGIN, () => {
         })
       });
       assert(switchToConnectionStub.calledOnceWithExactly(connection));
-      assert(ensureAccessTokenStub.calledOnce);
+      assert(ensureAccessTokenStub.calledOnceWithExactly('https://graph.microsoft.com', logger, false, false, true));
       assert(deactivateStub.notCalled);
     });
 
@@ -1467,7 +1467,8 @@ describe(commands.LOGIN, () => {
       assert.strictEqual(auth.connection.authType, AuthType.Browser);
       assert.strictEqual(auth.connection.appId, appId);
       assert.strictEqual(auth.connection.tenant, connectionTenant);
-      assert.strictEqual((auth as any)._allConnections.some((c: any) => c.name === 'Contoso'), false);
+      sinon.assert.calledWithExactly(auth.ensureAccessToken as sinon.SinonStub, 'https://graph.microsoft.com', logger, false, false, true);
+      assert.strictEqual((await auth.getAllConnections())[0].name, 'Contoso');
     });
 
     it(`doesn't reuse the specified connection's credentials when the specified authType differs`, async () => {

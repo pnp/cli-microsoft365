@@ -180,7 +180,6 @@ class LoginCommand extends Command {
     const connectionOptions = this.getOptionsFromConnection(options, connection);
 
     if (this.hasDifferentSettings(options, connection, connectionOptions.authType!, connectionOptions.cloud!)) {
-      await this.removeStoredConnection(connection.name!);
       auth.connection.deactivate();
       await this.login(logger, connectionOptions);
       return;
@@ -192,7 +191,7 @@ class LoginCommand extends Command {
 
     // refreshes the access token if it expired, silently if possible
     try {
-      await this.ensureAccessToken(logger, true);
+      await this.ensureAccessToken(logger, true, true);
     }
     catch (error: unknown) {
       if (!(error instanceof InteractionRequiredAuthError) ||
@@ -202,7 +201,6 @@ class LoginCommand extends Command {
         throw error;
       }
 
-      await this.removeStoredConnection(connection.name!);
       auth.connection.deactivate();
       await this.login(logger, connectionOptions);
     }
@@ -225,17 +223,6 @@ class LoginCommand extends Command {
       certificateBase64Encoded: certificateSpecified ? options.certificateBase64Encoded : (sameAuthType ? connection.certificate : undefined),
       thumbprint: options.thumbprint ?? (!certificateSpecified && sameAuthType ? connection.thumbprint : undefined)
     };
-  }
-
-  private async removeStoredConnection(connectionName: string): Promise<void> {
-    // getAllConnections returns the cached list that's persisted after
-    // a successful login, so removing the connection here ensures that
-    // the new connection replaces it rather than duplicating its name
-    const allConnections = await auth.getAllConnections();
-    const index = allConnections.findIndex(c => c.name === connectionName);
-    if (index > -1) {
-      allConnections.splice(index, 1);
-    }
   }
 
   private shouldLogin(options: Options): boolean {
@@ -309,9 +296,9 @@ class LoginCommand extends Command {
     return false;
   }
 
-  private async ensureAccessToken(logger: Logger, preserveError: boolean = false): Promise<void> {
+  private async ensureAccessToken(logger: Logger, preserveError: boolean = false, replaceNamedConnection: boolean = false): Promise<void> {
     try {
-      await auth.ensureAccessToken(auth.defaultResource, logger, this.debug);
+      await auth.ensureAccessToken(auth.defaultResource, logger, this.debug, false, replaceNamedConnection);
       auth.connection.active = true;
     }
     catch (error: any) {
@@ -380,7 +367,7 @@ class LoginCommand extends Command {
     }
 
     auth.connection.cloudType = options.cloud ?? CloudType.Public;
-    await this.ensureAccessToken(logger);
+    await this.ensureAccessToken(logger, false, !!(options.ensure && options.connectionName));
 
     const details = auth.getConnectionDetails(auth.connection);
 
