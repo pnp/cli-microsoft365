@@ -72,6 +72,7 @@ export default {
     'https://manage.office.com/ServiceHealth.Read',
     'https://analysis.windows.net/powerbi/api/Dataset.Read.All',
     'https://api.powerapps.com//User',
+    'https://api.powerplatform.com/ManagedApps.ReadWrite.All',
     'https://api.powerplatform.com/PowerPages.Websites.Read',
     'https://api.powerplatform.com/PowerPages.Websites.Write',
     'https://microsoft.sharepoint-df.com/AllSites.FullControl',

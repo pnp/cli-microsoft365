@@ -1953,6 +1953,18 @@ describe('Auth', () => {
     assert.strictEqual(Auth.getResourceFromUrl('https://api.powerbi.com'), 'https://analysis.windows.net/powerbi/api');
   });
 
+  it('correctly retrieves resource for an environment specific Power Platform API host', () => {
+    assert.strictEqual(Auth.getResourceFromUrl('https://defaultd87a7535dd314437bfe195340acd55.c5.environment.api.powerplatform.com/managedapps/apps'), 'https://api.powerplatform.com');
+  });
+
+  it('correctly retrieves resource for a tenant specific Power Platform API host', () => {
+    assert.strictEqual(Auth.getResourceFromUrl('https://il-111111112222333344445555555555.66.tenant.api.powerplatform.com/managedapps/apps'), 'https://api.powerplatform.com');
+  });
+
+  it('correctly retrieves resource for https://api.powerplatform.com', () => {
+    assert.strictEqual(Auth.getResourceFromUrl('https://api.powerplatform.com/powerpages/environments'), 'https://api.powerplatform.com');
+  });
+
   it('correctly retrieves resource for https://api.flow.microsoft.com', () => {
     assert.strictEqual(Auth.getResourceFromUrl('https://api.flow.microsoft.com'), 'https://management.azure.com/');
   });
