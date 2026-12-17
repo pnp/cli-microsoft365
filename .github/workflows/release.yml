@@ -11,6 +11,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      force:
+        description: Crawl the docs for search, even if the latest release is already indexed
+        type: boolean
+        default: false
 
 env:
   # YAML anchor lets us reference this in matrix arrays.
@@ -244,6 +249,31 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  # Docs search only returns results for a new release after Algolia crawled it
+  reindex_search:
+    if: github.repository_owner == 'pnp' && github.event_name == 'workflow_dispatch'
+    needs: deploy_docs
+    runs-on: ubuntu-latest
+    # A failed crawl trigger must never fail a release
+    continue-on-error: true
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # Full history is needed to find the latest tag
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Trigger Algolia crawl
+        run: node scripts/trigger-algolia-crawl.mjs
+        env:
+          ALGOLIA_CRAWLER_USER_ID: ${{ secrets.ALGOLIA_CRAWLER_USER_ID }}
+          ALGOLIA_CRAWLER_API_KEY: ${{ secrets.ALGOLIA_CRAWLER_API_KEY }}
+          ALGOLIA_CRAWLER_ID: ${{ vars.ALGOLIA_CRAWLER_ID }}
+          FORCE: ${{ inputs.force }}
   deploy_docker:
     if: github.repository_owner == 'pnp'
     needs: publish
