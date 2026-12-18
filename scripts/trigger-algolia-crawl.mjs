@@ -1,9 +1,15 @@
 // Triggers the hosted Algolia DocSearch crawler after the docs are deployed,
-// but only if the latest release is not in the search index yet.
+// but only if the search index has no records for the latest release yet.
 import { execFileSync } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 
-const apiUrl = 'https://crawler.algolia.com/api/1';
+const crawlerApiUrl = 'https://crawler.algolia.com/api/1';
+// Public search-only settings, the same as in docs/docusaurus.config.ts
+const search = {
+  appId: 'YIG8WGD5U1',
+  apiKey: '018d6fd75ad721a096ca38a1599d43a7',
+  indexName: 'cli-microsoft365'
+};
 // GitHub Pages can keep serving the previous docs for a moment after a deployment
 const pagesDelayInSeconds = 60;
 
@@ -14,37 +20,37 @@ const {
 } = process.env;
 const force = process.env.FORCE === 'true';
 
-function git(...args) {
-  return execFileSync('git', args, { encoding: 'utf-8' }).trim();
-}
-
-async function callCrawlerApi(method, path = '') {
-  const response = await fetch(`${apiUrl}/crawlers/${encodeURIComponent(crawlerId)}${path}`, {
-    method,
-    headers: {
-      authorization: `Basic ${Buffer.from(`${userId}:${apiKey}`).toString('base64')}`
-    },
-    signal: AbortSignal.timeout(30_000)
-  });
+async function fetchJson(url, options, description) {
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(30_000) });
 
   if (!response.ok) {
-    throw new Error(`${method} /crawlers/{id}${path} failed with HTTP ${response.status}: ${await response.text()}`);
+    throw new Error(`${description} failed with HTTP ${response.status}: ${await response.text()}`);
   }
 
   return response.json();
 }
 
-// Release tags point to a commit that can be days older than the release itself,
-// so prefer the date on which the version was published to npm
-async function getReleaseDate(tag) {
-  const response = await fetch('https://registry.npmjs.org/@pnp/cli-microsoft365', { signal: AbortSignal.timeout(30_000) });
+function callCrawlerApi(method, path = '') {
+  return fetchJson(`${crawlerApiUrl}/crawlers/${encodeURIComponent(crawlerId)}${path}`, {
+    method,
+    headers: {
+      authorization: `Basic ${Buffer.from(`${userId}:${apiKey}`).toString('base64')}`
+    }
+  }, `${method} /crawlers/{id}${path}`);
+}
 
-  if (!response.ok) {
-    throw new Error(`Retrieving release dates from npm failed with HTTP ${response.status}`);
-  }
+// Docusaurus tags each page with the docs version, which search filters on
+async function countIndexedRecords(version) {
+  const { nbHits } = await fetchJson(`https://${search.appId}-dsn.algolia.net/1/indexes/${search.indexName}/query`, {
+    method: 'POST',
+    headers: {
+      'x-algolia-application-id': search.appId,
+      'x-algolia-api-key': search.apiKey
+    },
+    body: JSON.stringify({ query: '', hitsPerPage: 0, facetFilters: [`docusaurus_tag:docs-default-${version}`] })
+  }, 'Searching the index');
 
-  const { time } = await response.json();
-  return time[tag.replace(/^v/, '')] ?? git('log', '-1', '--format=%cI', tag);
+  return nbHits;
 }
 
 async function getSkipReason() {
@@ -56,17 +62,17 @@ async function getSkipReason() {
   }
 
   if (force) {
-    console.log('Force is enabled, skipping the date check.');
+    console.log('Force is enabled, skipping the index check.');
     return;
   }
 
-  const tag = git('describe', '--tags', '--abbrev=0');
-  const releaseDate = await getReleaseDate(tag);
-  const lastCrawlDate = crawler.lastReindexEndedAt;
-  console.log(`Latest release: ${tag} (${releaseDate}). Last finished crawl: ${lastCrawlDate ?? 'never'}.`);
+  // The stable docs are a snapshot of the latest tag
+  const tag = execFileSync('git', ['describe', '--tags', '--abbrev=0'], { encoding: 'utf-8' }).trim();
+  const records = await countIndexedRecords(tag);
+  console.log(`Search index has ${records} records for ${tag}.`);
 
-  if (lastCrawlDate && new Date(releaseDate) <= new Date(lastCrawlDate)) {
-    return `the last crawl finished after ${tag} was released.`;
+  if (records > 0) {
+    return `${tag} is already in the search index.`;
   }
 }
 

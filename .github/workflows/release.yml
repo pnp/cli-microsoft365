@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: Crawl the docs for search, even if the latest release is already indexed
+        description: Crawl the docs for search after this beta, even if the latest release is already indexed. To retry a crawl, run Deploy docs instead
         type: boolean
         default: false
 
