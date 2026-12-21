@@ -16,6 +16,14 @@ m365 entra license list [options]
 
 <Global />
 
+## Remarks
+
+:::info
+
+The Microsoft Graph `subscribedSkus` endpoint only returns product identifiers such as `skuId` and `skuPartNumber`, and not the user-friendly license names. To map these identifiers to license names, see the [Microsoft Graph API documentation](https://learn.microsoft.com/graph/api/subscribedsku-list?view=graph-rest-1.0) and the [licensing service plan reference](https://learn.microsoft.com/entra/enterprise-users/licensing-service-plan-reference). For Education SKUs, which are not included in that reference, see the [Education SKU reference](https://learn.microsoft.com/microsoftteams/sku-reference-edu).
+
+:::
+
 ## Permissions
 
 <Tabs>
