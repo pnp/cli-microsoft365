@@ -190,7 +190,7 @@ async function execute(rawArgs: string[]): Promise<void> {
 
   // if output not specified, set the configured output value (if any)
   if (cli.optionsFromArgs.options.output === undefined) {
-    cli.optionsFromArgs.options.output = cli.getConfig().get(settingsNames.output);
+    cli.optionsFromArgs.options.output = cli.getSetting<string>(settingsNames.output);
   }
 
   let finalArgs: any = cli.optionsFromArgs.options;
