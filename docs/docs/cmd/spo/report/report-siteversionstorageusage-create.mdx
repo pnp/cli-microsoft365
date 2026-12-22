@@ -1,0 +1,74 @@
+import Global from '../../_global.mdx';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# spo report siteversionstorageusage create
+
+Generates a version storage usage report for a site or OneDrive account
+
+## Usage
+
+```sh
+m365 spo report siteversionstorageusage create [options]
+```
+
+## Options
+
+```md definition-list
+`-u, --siteUrl <siteUrl>`
+: URL of the site collection to target.
+
+`--fileUrl <fileUrl>`
+: Server-relative URL of the file where the report should be stored.
+```
+
+<Global />
+
+## Remarks
+
+The report file must be located in a document library within the specified site collection. A file with the same name must not already exist in that location.
+
+The report is generated asynchronously. For smaller sites, it takes over 24 hours to complete. For larger ones, it takes a few days to complete.
+
+:::important
+
+While the job is being processed, you can see the report file being gradually populated. Do not update the file during this time. It will cause the job to fail. Check the progress of the report generation to confirm that the report is fully populated and ready to process.
+
+:::
+
+If you wish to cancel an in-progress report generation, you may simply delete the report file.
+
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource   | Permissions          |
+  |------------|----------------------|
+  | SharePoint | AllSites.FullControl |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  This command does not support application permissions.
+
+  </TabItem>
+</Tabs>
+
+## Examples
+
+Generate a version storage usage report for a specific site.
+
+```sh
+m365 spo report siteversionstorageusage create --siteUrl "https://contoso.sharepoint.com/sites/marketing" --fileUrl "/sites/marketing/Reports/FileUsage.csv"
+```
+
+Generate a version storage usage report for a OneDrive account.
+
+```sh
+m365 spo report siteversionstorageusage create --siteUrl "https://contoso-my.sharepoint.com/personal/john_contoso_com" --fileUrl "/personal/john_contoso_com/Documents/FileUsage.csv"
+```
+
+## Response
+
+The command won't return a response on success.
