@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import { spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command, { options } from './sitedesign-get.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.SITEDESIGN_GET, () => {
   let log: string[];
@@ -58,7 +58,7 @@ describe(commands.SITEDESIGN_GET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -93,12 +93,12 @@ describe(commands.SITEDESIGN_GET, () => {
   });
 
   it('fails when multiple site designs with same title exists', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'post').callsFake(async (opts) => {

@@ -67,7 +67,7 @@ describe(commands.FOLDER_RETENTIONLABEL_ENSURE, () => {
       request.get,
       request.post,
       cli.executeCommandWithOutput,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

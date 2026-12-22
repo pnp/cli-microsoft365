@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import { spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command, { options } from './contenttype-field-remove.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 const WEB_URL = 'https://contoso.sharepoint.com';
 const FIELD_LINK_ID = "5ee2dd25-d941-455a-9bdb-7f2c54aed11b";
@@ -183,7 +183,7 @@ describe(commands.CONTENTTYPE_FIELD_REMOVE, () => {
       request.get,
       request.post,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -646,12 +646,12 @@ describe(commands.CONTENTTYPE_FIELD_REMOVE, () => {
 
   // Fails validation
   it('fails validation if id is not passed', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ webUrl: WEB_URL, contentTypeId: CONTENT_TYPE_ID });
@@ -659,12 +659,12 @@ describe(commands.CONTENTTYPE_FIELD_REMOVE, () => {
   });
 
   it('fails validation if webUrl is not passed', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ id: FIELD_LINK_ID, contentTypeId: CONTENT_TYPE_ID });

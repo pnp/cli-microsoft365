@@ -5,7 +5,7 @@ import { cli } from '../cli/cli.js';
 import request from '../request.js';
 import { sinonUtil } from './sinonUtil.js';
 import { formatting } from './formatting.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 import { ServicePrincipal } from '@microsoft/microsoft-graph-types';
 
 describe('utils/entraServicePrincipal', () => {
@@ -23,7 +23,7 @@ describe('utils/entraServicePrincipal', () => {
     sinonUtil.restore([
       request.get,
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -113,12 +113,12 @@ describe('utils/entraServicePrincipal', () => {
   });
 
   it('throws error message when multiple service principals were found using getServicePrincipalFromAppName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

@@ -45,7 +45,7 @@ describe(commands.SITE_RECYCLEBINITEM_RESTORE, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

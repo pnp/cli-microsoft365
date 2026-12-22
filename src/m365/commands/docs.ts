@@ -26,7 +26,7 @@ class DocsCommand extends AnonymousCommand {
   public async commandAction(logger: Logger): Promise<void> {
     await logger.log(app.packageJson().homepage);
 
-    if (cli.getSettingWithDefaultValue<boolean>(settingsNames.autoOpenLinksInBrowser, false) === false) {
+    if (cli.getSetting<boolean>(settingsNames.autoOpenLinksInBrowser) === false) {
       return;
     }
 

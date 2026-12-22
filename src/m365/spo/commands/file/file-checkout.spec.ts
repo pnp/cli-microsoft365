@@ -70,7 +70,7 @@ describe(commands.FILE_CHECKOUT, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

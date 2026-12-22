@@ -66,7 +66,7 @@ describe(commands.LISTITEM_RECORD_UNLOCK, () => {
     sinonUtil.restore([
       request.get,
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

@@ -12,6 +12,8 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './task-remove.js';
+
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
 describe(commands.TASK_REMOVE, () => {
@@ -51,7 +53,7 @@ describe(commands.TASK_REMOVE, () => {
     sinonUtil.restore([
       request.get,
       request.delete,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -269,9 +271,47 @@ describe(commands.TASK_REMOVE, () => {
     assert.strictEqual(actual.success, true);
   });
 
+  it('fails validation if both listName and listId are not set', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+      return getDefaultSettingValue(settingName);
+    });
+
+    const actual = await command.validate({
+      options: {
+        id: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIhAAA=',
+        listName: null,
+        listId: null
+      }
+    }, commandInfo);
+    assert.notStrictEqual(actual, true);
+  });
+
   it('passes validation if only listName is specified', () => {
     const actual = commandOptionsSchema.safeParse({ id: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNABGAAAAAACQ1l2jfH6VSZraktP8Z7auBwCbV93BagWITZhL3J6BMqhjAAAAAAESAACbV93BagWITZhL3J6BMqhjAAACqhRpAAA=', listName: 'Tasks List' });
     assert.strictEqual(actual.success, true);
+  });
+
+  it('fails validation if both listName and listId are set', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+      return getDefaultSettingValue(settingName);
+    });
+
+    const actual = await command.validate({
+      options: {
+        id: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIhAAA=',
+        listName: 'Tasks',
+        listId: 'BBMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIhBBB='
+      }
+    }, commandInfo);
+    assert.notStrictEqual(actual, true);
   });
 
   it('fails validation if id is not specified', () => {

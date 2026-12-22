@@ -12,6 +12,8 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './task-get.js';
+
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
 describe(commands.TASK_GET, () => {
@@ -72,7 +74,7 @@ describe(commands.TASK_GET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -87,6 +89,42 @@ describe(commands.TASK_GET, () => {
 
   it('has a description', () => {
     assert.notStrictEqual(command.description, null);
+  });
+
+  it('fails validation if both listId and listName options are passed', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+      return getDefaultSettingValue(settingName);
+    });
+
+    const actual = await command.validate({
+      options: {
+        id: 'AAMkAGYzNjMxYTU4LTJjZjYtNDlhMi1iMzQ2LWVmMTU3YmUzOGM5MABGAAAAAAAw3-tXgryDSr5p162KnUPKBwDEwEFouXWWT50CfwqSN9cpAAEX8ECDAADEwEFouXWWT50CfwqSN9cpAAEX8GuPAAA=',
+        listId: 'AAMkADY3NmM5ZjhiLTc3M2ItNDg5ZC1iNGRiLTAyM2FmMjVjZmUzOQAuAAAAAAAZ1T9YqZrvS66KkevskFAXAQBEMhhN5VK7RaaKpIc1KhMKAAAZ3e1AAAA=',
+        listName: 'Tasks List'
+      }
+    }, commandInfo);
+    assert.notStrictEqual(actual, true);
+  });
+
+  it('fails validation if neither listId nor listName options are passed', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+      return getDefaultSettingValue(settingName);
+    });
+
+    const actual = await command.validate({
+      options: {
+        id: 'AAMkAGYzNjMxYTU4LTJjZjYtNDlhMi1iMzQ2LWVmMTU3YmUzOGM5MABGAAAAAAAw3-tXgryDSr5p162KnUPKBwDEwEFouXWWT50CfwqSN9cpAAEX8ECDAADEwEFouXWWT50CfwqSN9cpAAEX8GuPAAA='
+      }
+    }, commandInfo);
+    assert.notStrictEqual(actual, true);
   });
 
   it('fails to get To Do Task list when the specified task list does not exist', async () => {

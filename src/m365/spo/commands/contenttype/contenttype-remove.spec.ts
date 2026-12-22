@@ -12,7 +12,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './contenttype-remove.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.CONTENTTYPE_REMOVE, () => {
   let log: string[];
@@ -56,7 +56,7 @@ describe(commands.CONTENTTYPE_REMOVE, () => {
       request.get,
       request.post,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -289,12 +289,12 @@ describe(commands.CONTENTTYPE_REMOVE, () => {
   });
 
   it('fails validation if neither the content type ID nor content type Name parameters are specified', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ webUrl: 'https://contoso.sharepoint.com/sites/sales' });
@@ -322,12 +322,12 @@ describe(commands.CONTENTTYPE_REMOVE, () => {
   });
 
   it('fails validation when neither name nor id are provided, but confirm is', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ webUrl: 'https://contoso.sharepoint.com/sites/sales', force: true });
@@ -335,12 +335,12 @@ describe(commands.CONTENTTYPE_REMOVE, () => {
   });
 
   it('fails validation when both name and id are provided', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ webUrl: 'https://contoso.sharepoint.com/sites/sales', name: 'Test Content Type', id: '0x0100558D85B7216F6A489A499DB361E1AE2F' });

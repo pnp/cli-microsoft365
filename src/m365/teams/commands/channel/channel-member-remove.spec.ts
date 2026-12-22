@@ -2,6 +2,7 @@ import assert from 'assert';
 import sinon from 'sinon';
 import auth from '../../../../Auth.js';
 import { cli } from '../../../../cli/cli.js';
+import { getDefaultSettingValue } from '../../../../settingsNames.js';
 import { CommandInfo } from '../../../../cli/CommandInfo.js';
 import { Logger } from '../../../../cli/Logger.js';
 import { CommandError } from '../../../../Command.js';
@@ -36,12 +37,12 @@ describe(commands.CHANNEL_MEMBER_REMOVE, () => {
     auth.connection.active = true;
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === 'prompt') {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
   });
 
@@ -69,7 +70,7 @@ describe(commands.CHANNEL_MEMBER_REMOVE, () => {
       cli.promptForConfirmation,
       request.get,
       request.delete,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -382,12 +383,12 @@ describe(commands.CHANNEL_MEMBER_REMOVE, () => {
   });
 
   it('fails to get member when member does multiple exist with username', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === 'prompt') {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async (opts) => {

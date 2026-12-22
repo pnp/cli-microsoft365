@@ -14,7 +14,7 @@ import { spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import { RoleDefinition } from '../roledefinition/RoleDefinition.js';
 import command from './list-roleassignment-add.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { entraGroup } from '../../../../utils/entraGroup.js';
 
 describe(commands.LIST_ROLEASSIGNMENT_ADD, () => {
@@ -146,7 +146,7 @@ describe(commands.LIST_ROLEASSIGNMENT_ADD, () => {
     sinon.stub(telemetry, 'trackEvent').resolves();
     sinon.stub(pid, 'getProcessName').returns('');
     sinon.stub(session, 'getId').returns('');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => settingName === settingsNames.prompt ? false : defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => settingName === settingsNames.prompt ? false : getDefaultSettingValue(settingName));
     sinon.stub(entraGroup, 'getGroupById').withArgs(graphGroup.id).resolves(graphGroup);
     sinon.stub(entraGroup, 'getGroupByDisplayName').withArgs(graphGroup.displayName).resolves(graphGroup);
     sinon.stub(spo, 'ensureEntraGroup').withArgs(webUrl, graphGroup).resolves(entraGroupResponse);

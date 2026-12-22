@@ -66,7 +66,7 @@ describe(commands.APP_GET, () => {
       fs.existsSync,
       fs.readFileSync,
       fs.writeFileSync,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       entraApp.getAppRegistrationByAppId,
       entraApp.getAppRegistrationByAppName,
       entraApp.getAppRegistrationByObjectId

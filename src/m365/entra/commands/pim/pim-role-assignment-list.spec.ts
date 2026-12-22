@@ -150,7 +150,7 @@ describe(commands.PIM_ROLE_ASSIGNMENT_LIST, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       cli.promptForSelection,
       entraUser.getUserIdByUpn,

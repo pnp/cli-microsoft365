@@ -14,7 +14,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './app-permission-remove.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { entraApp } from "../../../../utils/entraApp.js";
 
 describe(commands.APP_PERMISSION_REMOVE, () => {
@@ -60,12 +60,12 @@ describe(commands.APP_PERMISSION_REMOVE, () => {
     };
     loggerLogSpy = sinon.spy(logger, 'log');
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(cli, 'promptForConfirmation').callsFake(async () => {
@@ -83,7 +83,7 @@ describe(commands.APP_PERMISSION_REMOVE, () => {
       request.post,
       request.delete,
       odata.getAllItems,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.promptForConfirmation,
       cli.handleMultipleResultsFound,
       entraApp.getAppRegistrationByAppId,

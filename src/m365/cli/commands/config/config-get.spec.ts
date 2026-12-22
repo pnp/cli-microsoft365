@@ -65,10 +65,17 @@ describe(commands.CONFIG_GET, () => {
     assert(loggerSpy.calledWith('json'));
   });
 
-  it(`returns undefined if the specified setting is not configured`, async () => {
+  it(`returns the default value if the specified setting is not configured`, async () => {
     const config = cli.getConfig();
     sinon.stub(config, 'get').callsFake(_ => undefined);
     await command.action(logger, { options: { key: settingsNames.output } });
+    assert(loggerSpy.calledWith('json'));
+  });
+
+  it(`returns undefined if the specified setting has no default value`, async () => {
+    const config = cli.getConfig();
+    sinon.stub(config, 'get').callsFake(_ => undefined);
+    await command.action(logger, { options: { key: settingsNames.clientSecret } });
     assert(loggerSpy.calledWith(undefined));
   });
 

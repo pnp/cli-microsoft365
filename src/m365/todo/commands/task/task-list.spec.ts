@@ -12,6 +12,8 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './task-list.js';
+
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
 describe(commands.TASK_LIST, () => {
@@ -52,7 +54,7 @@ describe(commands.TASK_LIST, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -71,6 +73,40 @@ describe(commands.TASK_LIST, () => {
 
   it('defines correct properties for the default output', () => {
     assert.deepStrictEqual(command.defaultProperties(), ['id', 'title', 'status', 'createdDateTime', 'lastModifiedDateTime']);
+  });
+
+  it('fails validation if both listId and listName options are passed', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+      return getDefaultSettingValue(settingName);
+    });
+
+    const actual = await command.validate({
+      options: {
+        listId: 'AQMkAGYzNjMxYTU4LTJjZjYtNDlhMi1iMzQ2LWVmMTU3YmUzOGM5MAAuAAADMN-7V4K8g0q_adetip1DygEAxMBBaLl1lk_dAn8KkjfXKQABF-BAgwAAAA==',
+        listName: 'Tasks List'
+      }
+    }, commandInfo);
+    assert.notStrictEqual(actual, true);
+  });
+
+  it('fails validation if neither listId nor listName options are passed', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+      return getDefaultSettingValue(settingName);
+    });
+
+    const actual = await command.validate({
+      options: {
+      }
+    }, commandInfo);
+    assert.notStrictEqual(actual, true);
   });
 
   it('fails to get ToDo Task list when the specified task list does not exist', async () => {

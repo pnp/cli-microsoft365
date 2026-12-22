@@ -12,6 +12,8 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './list-set.js';
+
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
 describe(commands.LIST_SET, () => {
@@ -51,7 +53,7 @@ describe(commands.LIST_SET, () => {
     sinonUtil.restore([
       request.get,
       request.patch,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -184,6 +186,15 @@ describe(commands.LIST_SET, () => {
     await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIjAAA=", newName: "Foo" }) }), new CommandError('An error has occurred'));
   });
 
+  it('fails validation if new name is not set', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+    return getDefaultSettingValue(settingName);
+  });
+
   it('fails validation with unknown options', () => {
     const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3', newName: 'Bar', unknownOption: 'value' });
     assert.strictEqual(actual.success, false);
@@ -202,6 +213,41 @@ describe(commands.LIST_SET, () => {
   it('passes validation if only id is specified', () => {
     const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3', newName: 'Bar' });
     assert.strictEqual(actual.success, true);
+  });
+  it('fails validation if neither id nor name is not set', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+      return getDefaultSettingValue(settingName);
+    });
+
+    const actual = await command.validate({
+      options: {
+        newName: "Foo"
+      }
+    }, commandInfo);
+    assert.notEqual(actual, true);
+  });
+
+  it('fails validation if both id and name are set', async () => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
+      if (settingName === settingsNames.prompt) {
+        return false;
+      }
+
+      return getDefaultSettingValue(settingName);
+    });
+
+    const actual = await command.validate({
+      options: {
+        id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIjAAA=",
+        name: "FooList",
+        newName: "Foo"
+      }
+    }, commandInfo);
+    assert.notStrictEqual(actual, true);
   });
 
   it('passes validation if only name is specified', () => {

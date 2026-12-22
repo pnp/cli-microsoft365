@@ -132,7 +132,7 @@ describe(commands.LISTITEM_RECORD_DECLARE, () => {
     sinonUtil.restore([
       request.post,
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

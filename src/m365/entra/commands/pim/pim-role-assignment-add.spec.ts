@@ -211,7 +211,7 @@ describe(commands.PIM_ROLE_ASSIGNMENT_ADD, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       cli.promptForSelection,
       roleDefinition.getRoleDefinitionByDisplayName,

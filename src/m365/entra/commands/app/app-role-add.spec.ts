@@ -49,7 +49,7 @@ describe(commands.APP_ROLE_ADD, () => {
     sinonUtil.restore([
       request.get,
       request.patch,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       entraApp.getAppRegistrationByAppId,
       entraApp.getAppRegistrationByAppName,

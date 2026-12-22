@@ -58,7 +58,7 @@ describe(commands.TERM_SET_ADD, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

@@ -10,7 +10,7 @@ import { telemetry } from '../../../../telemetry.js';
 import { entraGroup } from '../../../../utils/entraGroup.js';
 import { entraUser } from '../../../../utils/entraUser.js';
 import { formatting } from '../../../../utils/formatting.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { pid } from '../../../../utils/pid.js';
 import { session } from '../../../../utils/session.js';
 import { accessToken } from '../../../../utils/accessToken.js';
@@ -74,7 +74,7 @@ describe(commands.OWNER_REMOVE, () => {
       request.post,
       entraGroup.getGroupIdByDisplayName,
       entraUser.getUserIdByUpn,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       cli.promptForConfirmation
     ]);
@@ -150,12 +150,12 @@ describe(commands.OWNER_REMOVE, () => {
   });
 
   it('handles error when multiple groups with the specified name found', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

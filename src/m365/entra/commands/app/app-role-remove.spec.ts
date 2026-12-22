@@ -9,7 +9,7 @@ import request from '../../../../request.js';
 import { telemetry } from '../../../../telemetry.js';
 import { pid } from '../../../../utils/pid.js';
 import { session } from '../../../../utils/session.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './app-role-remove.js';
@@ -58,7 +58,7 @@ describe(commands.APP_ROLE_REMOVE, () => {
       request.get,
       request.patch,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       entraApp.getAppRegistrationByAppId,
       entraApp.getAppRegistrationByAppName,
@@ -1069,12 +1069,12 @@ describe(commands.APP_ROLE_REMOVE, () => {
       ]
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     await assert.rejects(command.action(logger, {

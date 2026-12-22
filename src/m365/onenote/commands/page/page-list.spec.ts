@@ -15,7 +15,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './page-list.js';
 import { accessToken } from '../../../../utils/accessToken.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.PAGE_LIST, () => {
   const userId = '0e38b3b3-d9ac-42fa-81db-437ac8caec2f';
@@ -88,7 +88,7 @@ describe(commands.PAGE_LIST, () => {
     auth.connection.active = true;
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => settingName === settingsNames.prompt ? false : defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => settingName === settingsNames.prompt ? false : getDefaultSettingValue(settingName));
   });
 
   beforeEach(() => {

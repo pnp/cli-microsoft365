@@ -5,7 +5,7 @@ import auth from '../Auth.js';
 import { powerPlatform } from './powerPlatform.js';
 import { sinonUtil } from "./sinonUtil.js";
 import { cli } from '../cli/cli.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 describe('utils/powerPlatform', () => {
   //#region Mocked responses  
@@ -180,7 +180,7 @@ describe('utils/powerPlatform', () => {
   before(() => {
     sinon.stub(auth, 'restoreAuth').resolves();
     auth.connection.active = true;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => settingName === settingsNames.prompt ? false : defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => settingName === settingsNames.prompt ? false : getDefaultSettingValue(settingName));
   });
 
   afterEach(() => {

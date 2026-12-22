@@ -55,7 +55,7 @@ describe(commands.M365GROUP_USER_ADD, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       entraGroup.getGroupIdByDisplayName,
       entraUser.getUserIdsByUpns
     ]);

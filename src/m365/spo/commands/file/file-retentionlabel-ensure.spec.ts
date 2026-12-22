@@ -94,7 +94,7 @@ describe(commands.FILE_RETENTIONLABEL_ENSURE, () => {
     sinonUtil.restore([
       request.get,
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

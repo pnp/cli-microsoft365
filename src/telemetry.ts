@@ -28,7 +28,7 @@ async function trackTelemetry(object: any): Promise<void> {
 
 export const telemetry = {
   trackEvent: async (commandName: string, properties: any, exception?: any): Promise<void> => {
-    if (cli.getSettingWithDefaultValue<boolean>(settingsNames.disableTelemetry, false)) {
+    if (cli.getSetting<boolean>(settingsNames.disableTelemetry)) {
       return;
     }
 

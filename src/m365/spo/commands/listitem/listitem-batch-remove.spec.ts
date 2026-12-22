@@ -75,7 +75,7 @@ describe(commands.LISTITEM_BATCH_REMOVE, () => {
       fs.existsSync,
       fs.readFileSync,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
