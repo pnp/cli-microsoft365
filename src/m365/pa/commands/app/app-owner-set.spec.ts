@@ -13,7 +13,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './app-owner-set.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
 describe(commands.APP_OWNER_SET, () => {
@@ -235,7 +235,7 @@ describe(commands.APP_OWNER_SET, () => {
     sinonUtil.restore([
       request.get,
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -253,12 +253,12 @@ describe(commands.APP_OWNER_SET, () => {
   });
 
   it('fails validation if userId or userName not specified', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ environmentName: validEnvironmentName, appName: validAppName });
@@ -266,12 +266,12 @@ describe(commands.APP_OWNER_SET, () => {
   });
 
   it('fails validation if userId and userName are both specified', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ environmentName: validEnvironmentName, appName: validAppName, userId: validUserId, userName: validUserName });

@@ -65,7 +65,7 @@ describe(commands.APP_SET, () => {
       request.patch,
       fs.existsSync,
       fs.readFileSync,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       entraApp.getAppRegistrationByAppId,
       entraApp.getAppRegistrationByAppName

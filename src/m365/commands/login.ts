@@ -140,7 +140,7 @@ class LoginCommand extends Command {
       return true;
     }
 
-    const authType = options.authType || cli.getSettingWithDefaultValue<string>(settingsNames.authType, 'deviceCode') as AuthType;
+    const authType = options.authType || cli.getSetting<string>(settingsNames.authType) as AuthType;
     if (authType !== auth.connection.authType) {
       return true;
     }
@@ -222,7 +222,7 @@ class LoginCommand extends Command {
       await logger.logToStderr(`Signing in to Microsoft 365...`);
     }
 
-    const authType = args.options.authType || cli.getSettingWithDefaultValue<string>(settingsNames.authType, 'deviceCode');
+    const authType = args.options.authType || cli.getSetting<string>(settingsNames.authType);
     auth.connection.appId = args.options.appId || cli.getClientId();
     auth.connection.tenant = args.options.tenant || cli.getTenant();
     auth.connection.name = args.options.connectionName;

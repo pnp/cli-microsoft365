@@ -11,6 +11,7 @@ import { FileTokenStorage } from './auth/FileTokenStorage.js';
 import { msalCachePlugin } from './auth/msalCachePlugin.js';
 import { TokenStorage } from './auth/TokenStorage.js';
 import { cli } from './cli/cli.js';
+import { getDefaultSettingValue, settingsNames } from './settingsNames.js';
 import { Logger } from './cli/Logger.js';
 import request from './request.js';
 import { accessToken } from "./utils/accessToken.js";
@@ -48,7 +49,7 @@ describe('Auth', () => {
   let response: DeviceCodeResponse;
   let openStub: sinon.SinonStub;
   let clipboardStub: sinon.SinonStub;
-  let getSettingWithDefaultValueStub: sinon.SinonStub;
+  let getSettingStub: sinon.SinonStub;
   const resource: string = 'https://contoso.sharepoint.com';
   let loggerSpy: sinon.SinonSpy;
   const logger: Logger = {
@@ -121,7 +122,7 @@ describe('Auth', () => {
     (auth as any)._clipboardy = clipboard;
     openStub = sinon.stub(browserUtil, 'open').callsFake(async () => { return; });
     clipboardStub = sinon.stub((auth as any)._clipboardy, 'writeSync').callsFake(() => 'clippy');
-    getSettingWithDefaultValueStub = sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((() => 'key'));
+    getSettingStub = sinon.stub(cli, 'getSetting').callsFake(settingName => getDefaultSettingValue(settingName));
     sinon.stub(auth as any, 'getConnectionInfoFromStorage').resolves(activeConnection);
     sinon.stub(auth as any, 'getAllConnectionsFromStorage').resolves([activeConnection]);
     sinon.stub(auth, 'storeConnectionInfo').resolves();
@@ -151,7 +152,7 @@ describe('Auth', () => {
     ]);
     openStub.restore();
     clipboardStub.restore();
-    getSettingWithDefaultValueStub.restore();
+    getSettingStub.restore();
   });
 
   after(() => {
@@ -372,11 +373,11 @@ describe('Auth', () => {
   });
 
   it('opens the browser with the login (using autoOpenLinksInBrowser)', async () => {
-    getSettingWithDefaultValueStub.restore();
-    getSettingWithDefaultValueStub = sinon.stub(cli, 'getSettingWithDefaultValue').callsFake(((settingName, defaultValue) => {
+    getSettingStub.restore();
+    getSettingStub = sinon.stub(cli, 'getSetting').callsFake(((settingName) => {
       if (settingName === "autoOpenLinksInBrowser") { return true; }
       else {
-        return defaultValue;
+        return getDefaultSettingValue(settingName);
       }
     }));
 
@@ -388,6 +389,10 @@ describe('Auth', () => {
   });
 
   it('copies the device code to the clipboard', async () => {
+    getSettingStub.restore();
+    getSettingStub = sinon.stub(cli, 'getSetting').callsFake(settingName =>
+      settingName === settingsNames.copyDeviceCodeToClipboard ? true : getDefaultSettingValue(settingName));
+
     await (auth as any).processDeviceCodeCallback(response, logger, false);
     assert(clipboardStub.called);
   });

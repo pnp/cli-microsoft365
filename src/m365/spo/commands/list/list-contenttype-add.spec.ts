@@ -12,7 +12,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command from './list-contenttype-add.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.LIST_CONTENTTYPE_ADD, () => {
   const response = {
@@ -75,7 +75,7 @@ describe(commands.LIST_CONTENTTYPE_ADD, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -296,12 +296,12 @@ describe(commands.LIST_CONTENTTYPE_ADD, () => {
   });
 
   it('fails validation if both listId and listTitle options are not passed', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({ options: { webUrl: 'https://contoso.sharepoint.com', id: '0x0120' } }, commandInfo);
@@ -334,12 +334,12 @@ describe(commands.LIST_CONTENTTYPE_ADD, () => {
   });
 
   it('fails validation if both listId and listTitle options are passed', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({ options: { webUrl: 'https://contoso.sharepoint.com', listId: '0CD891EF-AFCE-4E55-B836-FCE03286CCCF', listTitle: 'Documents', id: '0x0120' } }, commandInfo);
@@ -347,12 +347,12 @@ describe(commands.LIST_CONTENTTYPE_ADD, () => {
   });
 
   it('fails validation if the contentTypeId option is not passed', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({ options: { webUrl: 'https://contoso.sharepoint.com', listId: '0CD891EF-AFCE-4E55-B836-FCE03286CCCF', listTitle: 'Documents' } }, commandInfo);
@@ -360,12 +360,12 @@ describe(commands.LIST_CONTENTTYPE_ADD, () => {
   });
 
   it('fails validation if listId and listUrl are specified', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({ options: { webUrl: 'https://contoso.sharepoint.com', listId: '0CD891EF-AFCE-4E55-B836-FCE03286CCCF', listUrl: '/sites/Documents' } }, commandInfo);
@@ -373,12 +373,12 @@ describe(commands.LIST_CONTENTTYPE_ADD, () => {
   });
 
   it('fails validation if listTitle and listUrl are specified', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({ options: { webUrl: 'https://contoso.sharepoint.com', listTitle: 'Documents', listUrl: '/sites/Documents' } }, commandInfo);
@@ -386,12 +386,12 @@ describe(commands.LIST_CONTENTTYPE_ADD, () => {
   });
 
   it('fails validation neither listTitle nor listId or listUrl is specified', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({ options: { webUrl: 'https://contoso.sharepoint.com' } }, commandInfo);

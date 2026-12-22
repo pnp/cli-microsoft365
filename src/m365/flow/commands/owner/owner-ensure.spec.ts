@@ -63,7 +63,7 @@ describe(commands.OWNER_ENSURE, () => {
       request.post,
       entraGroup.getGroupByDisplayName,
       entraUser.getUserIdByUpn,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });

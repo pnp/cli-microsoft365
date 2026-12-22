@@ -12,7 +12,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './enterpriseapp-get.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.ENTERPRISEAPP_GET, () => {
   let log: string[];
@@ -66,7 +66,7 @@ describe(commands.ENTERPRISEAPP_GET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -157,12 +157,12 @@ describe(commands.ENTERPRISEAPP_GET, () => {
   });
 
   it('fails when Entra app with same name exists', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async (opts) => {

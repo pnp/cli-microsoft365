@@ -228,7 +228,7 @@ describe(commands.FILE_ROLEASSIGNMENT_ADD, () => {
       spo.getUserByEmail,
       spo.getFileById,
       spo.ensureUser,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

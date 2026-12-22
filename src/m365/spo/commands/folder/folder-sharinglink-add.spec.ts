@@ -15,7 +15,7 @@ import { drive } from '../../../../utils/drive.js';
 import { Drive } from '@microsoft/microsoft-graph-types';
 import commands from '../../commands.js';
 import command, { options } from './folder-sharinglink-add.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.FOLDER_SHARINGLINK_ADD, () => {
   let log: any[];
@@ -64,7 +64,7 @@ describe(commands.FOLDER_SHARINGLINK_ADD, () => {
     sinon.stub(telemetry, 'trackEvent').resolves();
     sinon.stub(pid, 'getProcessName').returns('');
     sinon.stub(session, 'getId').returns('');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => settingName === settingsNames.prompt ? false : defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => settingName === settingsNames.prompt ? false : getDefaultSettingValue(settingName));
     auth.connection.active = true;
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;

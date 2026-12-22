@@ -12,7 +12,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command from './site-apppermission-set.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.SITE_APPPERMISSION_SET, () => {
   let log: string[];
@@ -51,7 +51,7 @@ describe(commands.SITE_APPPERMISSION_SET, () => {
     sinonUtil.restore([
       request.get,
       request.patch,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -70,12 +70,12 @@ describe(commands.SITE_APPPERMISSION_SET, () => {
   });
 
   it('fails validation with an incorrect URL', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({
@@ -102,12 +102,12 @@ describe(commands.SITE_APPPERMISSION_SET, () => {
   });
 
   it('fails validation if id, appId, and appDisplayName options are not specified', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({

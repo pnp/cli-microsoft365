@@ -140,7 +140,7 @@ describe(commands.USER_GET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

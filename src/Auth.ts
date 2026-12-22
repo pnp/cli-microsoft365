@@ -465,11 +465,11 @@ export class Auth {
       await logger.logToStderr(`🌶️  ${response.message}`);
     }
 
-    if (cli.getSettingWithDefaultValue<boolean>(settingsNames.autoOpenLinksInBrowser, false) && response.verificationUri !== undefined) {
+    if (cli.getSetting<boolean>(settingsNames.autoOpenLinksInBrowser) && response.verificationUri !== undefined) {
       await browserUtil.open(response.verificationUri);
     }
 
-    if (cli.getSettingWithDefaultValue<boolean>(settingsNames.copyDeviceCodeToClipboard, false)) {
+    if (cli.getSetting<boolean>(settingsNames.copyDeviceCodeToClipboard)) {
       // _clipboardy is never set before hitting this line, but this check
       // is implemented so that we can support lazy loading
       // but also stub it for testing

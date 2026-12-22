@@ -12,7 +12,7 @@ import command from './app-reconsent.js';
 import request from '../../../../request.js';
 import config from '../../../../config.js';
 import { browserUtil } from '../../../../utils/browserUtil.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { CommandError } from '../../../../Command.js';
 
 describe(commands.APP_RECONSENT, () => {
@@ -139,7 +139,7 @@ describe(commands.APP_RECONSENT, () => {
       throw 'Invalid request with URL: ' + opts.url;
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((name: string, defaultValue: any) => defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => getDefaultSettingValue(settingName));
   });
 
   afterEach(() => {
@@ -147,7 +147,7 @@ describe(commands.APP_RECONSENT, () => {
       request.get,
       request.patch,
       config.allScopes,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -404,8 +404,8 @@ describe(commands.APP_RECONSENT, () => {
   });
 
   it('automatically opens URL in browser if setting is active', async () => {
-    sinonUtil.restore(cli.getSettingWithDefaultValue);
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((name: string, defaultValue: any) => name === settingsNames.autoOpenLinksInBrowser ? true : defaultValue);
+    sinonUtil.restore(cli.getSetting);
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => settingName === settingsNames.autoOpenLinksInBrowser ? true : getDefaultSettingValue(settingName));
 
     sinon.stub(request, 'get').callsFake(async (opts) => {
       if (opts.url === `${graphUrl}/applications?$filter=appId eq '${appClientId}'&$select=requiredResourceAccess,id`) {

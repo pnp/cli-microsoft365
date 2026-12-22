@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import { spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command from './site-rename.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { timersUtil } from '../../../../utils/timersUtil.js';
 
 describe(commands.SITE_RENAME, () => {
@@ -60,7 +60,7 @@ describe(commands.SITE_RENAME, () => {
       request.get,
       request.post,
       spo.getRequestDigest,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -486,12 +486,12 @@ describe(commands.SITE_RENAME, () => {
   });
 
   it('rejects missing newUrl', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({ options: { url: "https://contoso.sharepoint.com", newTitle: "New Site" } }, commandInfo);

@@ -187,7 +187,7 @@ describe(commands.PIM_ROLE_ASSIGNMENT_REMOVE, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       cli.promptForSelection,
       roleDefinition.getRoleDefinitionByDisplayName,

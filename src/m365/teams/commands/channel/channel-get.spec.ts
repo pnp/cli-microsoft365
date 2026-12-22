@@ -63,7 +63,7 @@ describe(commands.CHANNEL_GET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       teams.getTeamIdByDisplayName,
       teams.getChannelByDisplayName
     ]);

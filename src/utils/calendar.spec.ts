@@ -5,7 +5,7 @@ import request from '../request.js';
 import { sinonUtil } from './sinonUtil.js';
 import { calendar } from './calendar.js';
 import { formatting } from './formatting.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 describe('utils/calendar', () => {
   const userId = '729827e3-9c14-49f7-bb1b-9608f156bbb8';
@@ -64,7 +64,7 @@ describe('utils/calendar', () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -137,12 +137,12 @@ describe('utils/calendar', () => {
   });
 
   it('throws error message when multiple calendars were found using getUserCalendarByName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

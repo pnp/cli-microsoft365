@@ -45,7 +45,7 @@ class CliAppReconsentCommand extends GraphCommand {
       const consentUrl = `https://login.microsoftonline.com/${auth.connection.tenant}/adminconsent?client_id=${appId}`;
       await logger.log(`To consent to the new scopes for your Microsoft Entra application registration, please navigate to the following URL: ${consentUrl}`);
 
-      if (cli.getSettingWithDefaultValue(settingsNames.autoOpenLinksInBrowser, false)) {
+      if (cli.getSetting(settingsNames.autoOpenLinksInBrowser)) {
         await browserUtil.open(consentUrl);
       }
     }

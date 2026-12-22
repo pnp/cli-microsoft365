@@ -52,7 +52,7 @@ describe(commands.CHANNEL_ADD, () => {
     sinonUtil.restore([
       request.get,
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       teams.getTeamIdByDisplayName
     ]);

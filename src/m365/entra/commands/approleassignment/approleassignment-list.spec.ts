@@ -465,7 +465,7 @@ describe(commands.APPROLEASSIGNMENT_LIST, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

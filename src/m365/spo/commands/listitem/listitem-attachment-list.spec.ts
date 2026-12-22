@@ -80,7 +80,7 @@ describe(commands.LISTITEM_ATTACHMENT_LIST, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

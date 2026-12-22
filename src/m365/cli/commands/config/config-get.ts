@@ -32,7 +32,7 @@ class CliConfigGetCommand extends AnonymousCommand {
   }
 
   public async commandAction(logger: Logger, args: CommandArgs): Promise<void> {
-    await logger.log(cli.getConfig().get(args.options.key));
+    await logger.log(cli.getSetting(args.options.key));
   }
 }
 

@@ -5,7 +5,7 @@ import { formatting } from './formatting.js';
 import { teams } from './teams.js';
 import assert from 'assert';
 import { cli } from '../cli/cli.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 const teamName = 'HR Team';
 const teamId = '0b0b204f-7ca0-4c7f-baf2-53caa381828b';
@@ -19,7 +19,7 @@ const channelResponse = { id: channelId };
 
 describe('utils/teams', () => {
   before(() => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => settingName === settingsNames.prompt ? false : defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => settingName === settingsNames.prompt ? false : getDefaultSettingValue(settingName));
   });
 
   afterEach(() => {

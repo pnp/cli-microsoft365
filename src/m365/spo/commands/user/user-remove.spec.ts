@@ -147,7 +147,7 @@ describe(commands.USER_REMOVE, () => {
       request.get,
       cli.promptForConfirmation,
       spo.getUserByEmail,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

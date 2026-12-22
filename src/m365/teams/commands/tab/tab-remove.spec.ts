@@ -54,7 +54,7 @@ describe(commands.TAB_REMOVE, () => {
     sinonUtil.restore([
       request.delete,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

@@ -154,7 +154,7 @@ describe(commands.TERM_SET_GET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

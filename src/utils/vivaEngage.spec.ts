@@ -5,7 +5,7 @@ import request from '../request.js';
 import { sinonUtil } from './sinonUtil.js';
 import { vivaEngage } from './vivaEngage.js';
 import { formatting } from './formatting.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 describe('utils/vivaEngage', () => {
   const displayName = 'All Company';
@@ -35,7 +35,7 @@ describe('utils/vivaEngage', () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -93,12 +93,12 @@ describe('utils/vivaEngage', () => {
   });
 
   it('throws error message when multiple communities were found using getCommunityByDisplayName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {
@@ -285,7 +285,7 @@ describe('utils/vivaEngage', () => {
   });
 
   it('throws error message when multiple communities were found using getRoleIdByName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => settingName === settingsNames.prompt ? false : defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => settingName === settingsNames.prompt ? false : getDefaultSettingValue(settingName));
 
     sinon.stub(request, 'get').callsFake(async opts => {
       if (opts.url === `https://graph.microsoft.com/v1.0/employeeExperience/roles`) {

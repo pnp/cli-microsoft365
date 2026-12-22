@@ -123,7 +123,7 @@ describe(commands.PLAN_ADD, () => {
       request.get,
       request.post,
       request.patch,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

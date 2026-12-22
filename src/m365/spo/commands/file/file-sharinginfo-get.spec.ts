@@ -495,7 +495,7 @@ describe(commands.FILE_SHARINGINFO_GET, () => {
     sinonUtil.restore([
       request.get,
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
