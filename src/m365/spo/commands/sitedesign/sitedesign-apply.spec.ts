@@ -176,4 +176,110 @@ describe(commands.SITEDESIGN_APPLY, () => {
     const actual = commandOptionsSchema.safeParse({ id: '9b142c22-037f-4a7f-9017-e9d8c0e34b99', webUrl: 'https://contoso.sharepoint.com', unknownOption: 'value' });
     assert.strictEqual(actual.success, false);
   });
+
+  it('applies a built-in site design by id, passing store 1', async () => {
+    sinon.stub(request, 'post').callsFake(async (opts) => {
+      if ((opts.url as string).indexOf(`/_api/Microsoft.Sharepoint.Utilities.WebTemplateExtensions.SiteScriptUtility.ApplySiteDesign`) > -1 &&
+        JSON.stringify(opts.data) === JSON.stringify({
+          siteDesignId: '3d5ef50b-88a0-42a7-9fb2-8036009f6f42',
+          webUrl: 'https://contoso.sharepoint.com',
+          store: 1
+        })) {
+        return {
+          value: [{ "Outcome": "0", "OutcomeText": null, "Title": "Apply theme" }]
+        };
+      }
+
+      throw 'Invalid request';
+    });
+
+    await command.action(logger, {
+      options: commandOptionsSchema.parse({
+        id: '3d5ef50b-88a0-42a7-9fb2-8036009f6f42',
+        webUrl: 'https://contoso.sharepoint.com',
+        builtIn: true
+      })
+    });
+    assert(loggerLogSpy.calledWith([{ "Outcome": "0", "OutcomeText": null, "Title": "Apply theme" }]));
+  });
+
+  it('applies a built-in site design by template name, resolving the id and passing store 1', async () => {
+    sinon.stub(request, 'post').callsFake(async (opts) => {
+      if ((opts.url as string).indexOf(`/_api/Microsoft.Sharepoint.Utilities.WebTemplateExtensions.SiteScriptUtility.ApplySiteDesign`) > -1 &&
+        JSON.stringify(opts.data) === JSON.stringify({
+          siteDesignId: '3d5ef50b-88a0-42a7-9fb2-8036009f6f42',
+          webUrl: 'https://contoso.sharepoint.com',
+          store: 1
+        })) {
+        return {
+          value: [{ "Outcome": "0", "OutcomeText": null, "Title": "Apply theme" }]
+        };
+      }
+
+      throw 'Invalid request';
+    });
+
+    await command.action(logger, {
+      options: commandOptionsSchema.parse({
+        template: 'Event',
+        webUrl: 'https://contoso.sharepoint.com'
+      })
+    });
+    assert(loggerLogSpy.calledWith([{ "Outcome": "0", "OutcomeText": null, "Title": "Apply theme" }]));
+  });
+
+  it('fails validation if id and template are both specified', () => {
+    const actual = commandOptionsSchema.safeParse({ id: '9b142c22-037f-4a7f-9017-e9d8c0e34b99', template: 'Event', webUrl: 'https://contoso.sharepoint.com' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if neither id nor template is specified', () => {
+    const actual = commandOptionsSchema.safeParse({ webUrl: 'https://contoso.sharepoint.com' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if id is an empty string', () => {
+    const actual = commandOptionsSchema.safeParse({ id: '', webUrl: 'https://contoso.sharepoint.com' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if template is an empty string', () => {
+    const actual = commandOptionsSchema.safeParse({ template: '', webUrl: 'https://contoso.sharepoint.com' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if template is not a valid built-in site design', () => {
+    const actual = commandOptionsSchema.safeParse({ template: 'Invalid', webUrl: 'https://contoso.sharepoint.com' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if template is the All placeholder', () => {
+    const actual = commandOptionsSchema.safeParse({ template: 'All', webUrl: 'https://contoso.sharepoint.com' });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('passes validation if template is a valid built-in site design', () => {
+    const actual = commandOptionsSchema.safeParse({ template: 'Event', webUrl: 'https://contoso.sharepoint.com' });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('passes validation if id is combined with builtIn', () => {
+    const actual = commandOptionsSchema.safeParse({ id: '9b142c22-037f-4a7f-9017-e9d8c0e34b99', webUrl: 'https://contoso.sharepoint.com', builtIn: true });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('passes validation if asTask is used with a custom site design', () => {
+    const actual = commandOptionsSchema.safeParse({ id: '9b142c22-037f-4a7f-9017-e9d8c0e34b99', webUrl: 'https://contoso.sharepoint.com', asTask: true });
+    assert.strictEqual(actual.success, true);
+  });
+
+  it('fails validation if asTask is combined with builtIn', () => {
+    const actual = commandOptionsSchema.safeParse({ id: '9b142c22-037f-4a7f-9017-e9d8c0e34b99', webUrl: 'https://contoso.sharepoint.com', builtIn: true, asTask: true });
+    assert.strictEqual(actual.success, false);
+  });
+
+  it('fails validation if asTask is combined with template', () => {
+    const actual = commandOptionsSchema.safeParse({ template: 'Event', webUrl: 'https://contoso.sharepoint.com', asTask: true });
+    assert.strictEqual(actual.success, false);
+  });
 });
