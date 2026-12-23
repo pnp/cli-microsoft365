@@ -79,8 +79,8 @@ class PpManagedAppListCommand extends PowerPlatformCommand {
 
         while (url) {
           if (page === PpManagedAppListCommand.maxPages) {
-            await logger.logToStderr(`Stopped after ${PpManagedAppListCommand.maxPages} pages. Not all managed apps are listed.`);
-            break;
+            // A partial list must not look like a complete one.
+            throw new Error(`Retrieving managed apps stopped after ${PpManagedAppListCommand.maxPages} pages while more results are available. The list is incomplete.`);
           }
 
           const requestOptions: CliRequestOptions = {
@@ -104,7 +104,7 @@ class PpManagedAppListCommand extends PowerPlatformCommand {
             items.push(item);
           }
 
-          url = res.nextLink ? this.resolveNextLink(res.nextLink, url) : undefined;
+          url = res.nextLink ? this.resolveNextLink(res.nextLink, url, apiPermission) : undefined;
           page++;
         }
       }
@@ -118,12 +118,17 @@ class PpManagedAppListCommand extends PowerPlatformCommand {
 
   /**
    * The bearer token is sent along with every page request, so only follow
-   * links that stay on a Power Platform API host.
+   * links that stay on a Power Platform API host. The API requires the
+   * permission filter on every request, so it's added when the link omits it.
    */
-  private resolveNextLink(nextLink: string, currentUrl: string): string {
+  private resolveNextLink(nextLink: string, currentUrl: string, apiPermission: string): string {
     const next = new URL(nextLink, currentUrl);
     if (next.protocol !== 'https:' || !next.hostname.endsWith('.api.powerplatform.com')) {
       throw new Error(`Refusing to follow the next link to '${next.origin}'.`);
+    }
+
+    if (!next.searchParams.has('permission')) {
+      next.search += `${next.search ? '&' : '?'}permission=${formatting.encodeQueryParameter(apiPermission)}`;
     }
 
     return next.toString();

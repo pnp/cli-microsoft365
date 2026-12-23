@@ -178,12 +178,12 @@ describe(commands.MANAGEDAPP_LIST, () => {
     assert.deepStrictEqual(log[log.length - 1], [{ id: '1' }, { id: '2' }]);
   });
 
-  it('follows a relative next link', async () => {
+  it('follows a relative next link and keeps the permission filter when the link omits it', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
       if (opts.url === `${environmentUrl}${playQuery}`) {
         return { value: [{ id: '1' }], nextLink: '/managedapps/apps?api-version=1&$skiptoken=abc' };
       }
-      if (opts.url === `${environmentUrl}&$skiptoken=abc`) {
+      if (opts.url === `${environmentUrl}&$skiptoken=abc${playQuery}`) {
         return { value: [{ id: '2' }] };
       }
       throw 'Invalid request';
@@ -194,15 +194,31 @@ describe(commands.MANAGEDAPP_LIST, () => {
     assert.deepStrictEqual(log[log.length - 1], [{ id: '1' }, { id: '2' }]);
   });
 
-  it('stops after 200 pages', async () => {
+  it('adds the permission filter to a next link without a query string', async () => {
+    sinon.stub(request, 'get').callsFake(async (opts) => {
+      if (opts.url === `${environmentUrl}${editQuery}`) {
+        return { value: [{ id: '1' }], nextLink: '/managedapps/apps/next' };
+      }
+      if (opts.url === 'https://defaultd87a7535dd314437bfe195340acd55.c5.environment.api.powerplatform.com/managedapps/apps/next?permission=Repositories.Repositories.Write') {
+        return { value: [{ id: '2' }] };
+      }
+      throw 'Invalid request';
+    });
+
+    await command.action(logger, { options: commandOptionsSchema.parse({ environmentName: environmentName, permission: 'edit' }) });
+
+    assert.deepStrictEqual(log[log.length - 1], [{ id: '1' }, { id: '2' }]);
+  });
+
+  it('fails when more than 200 pages are available', async () => {
     let counter = 0;
     const getStub = sinon.stub(request, 'get').callsFake(async () => ({ value: [{ id: String(counter++) }], nextLink: `${environmentUrl}${playQuery}` }));
 
-    await command.action(logger, { options: commandOptionsSchema.parse({ environmentName: environmentName, permission: 'play' }) });
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ environmentName: environmentName, permission: 'play' }) }),
+      new CommandError('Retrieving managed apps stopped after 200 pages while more results are available. The list is incomplete.'));
 
     assert.strictEqual(getStub.callCount, 200);
-    assert.strictEqual((log[log.length - 1] as any).length, 200);
-    assert.ok(String(log[log.length - 2]).includes('Stopped after 200 pages'));
+    assert.strictEqual(log.length, 0);
   });
 
   it('refuses to follow a next link to a foreign host', async () => {
