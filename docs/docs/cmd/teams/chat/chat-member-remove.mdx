@@ -31,6 +31,25 @@ m365 teams chat member remove [options]
 
 <Global />
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions          |
+  |-----------------|----------------------|
+  | Microsoft Graph | ChatMember.ReadWrite |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions              |
+  |-----------------|--------------------------|
+  | Microsoft Graph | ChatMember.ReadWrite.All |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Remove a member from a Teams chat by its member ID without prompting for confirmation.

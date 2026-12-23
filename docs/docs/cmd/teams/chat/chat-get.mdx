@@ -32,6 +32,25 @@ m365 teams chat get [options]
 The output will not include the chat conversation members or messages. It will just retrieve the conversation details.
 When using the `participants` option, the signed-in user will automatically be included as a participant. There's no need to add it to the list manually.
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions    |
+  |-----------------|----------------|
+  | Microsoft Graph | Chat.ReadBasic |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                             |
+  |-----------------|-----------------------------------------|
+  | Microsoft Graph | Chat.ReadBasic.All, ChatMember.Read.All |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Get a Microsoft Teams chat conversation by id.
