@@ -1,6 +1,7 @@
 const prefix: string = 'cli';
 
 export default {
+  ACCESSTOKEN_REFRESH: `${prefix} accesstoken refresh`,
   APP_ADD: `${prefix} app add`,
   APP_RECONSENT: `${prefix} app reconsent`,
   COMPLETION_CLINK_UPDATE: `${prefix} completion clink update`,

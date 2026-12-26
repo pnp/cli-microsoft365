@@ -1,0 +1,66 @@
+import Global from '../../_global.mdx';
+
+# cli accesstoken refresh
+
+Refreshes all cached access tokens
+
+## Usage
+
+```sh
+m365 cli accesstoken refresh [options]
+```
+
+## Options
+
+```md definition-list
+`-r, --resource [resource]`
+: Refresh only a specific access token for a resource.
+```
+
+<Global />
+
+## Remarks
+
+:::tip
+
+Instead of specifying the full URL of the resource, you can use one of the following shorthand identifiers: `sharepoint`, `graph`.
+
+:::
+
+The `cli accesstoken refresh` command explicitly acquires new access tokens for all cached resources (or for the resource specified using `--resource`), regardless of whether the currently cached tokens have expired, and updates the local token cache.
+
+:::info
+
+Refreshing access tokens only picks up permission scopes that have already been consented on the service principal. Adding a permission to the Microsoft Entra app registration without granting consent first will not be reflected in the refreshed access tokens.
+
+:::
+
+## Examples
+
+Refresh all cached access tokens
+
+```sh
+m365 cli accesstoken refresh
+```
+
+Refresh only the SharePoint access token using the shorthand identifier
+
+```sh
+m365 cli accesstoken refresh --resource sharepoint
+```
+
+Refresh only the Microsoft Graph access token using the shorthand identifier
+
+```sh
+m365 cli accesstoken refresh --resource graph
+```
+
+Refresh only the access token for a specific resource URL
+
+```sh
+m365 cli accesstoken refresh --resource https://contoso.sharepoint.com
+```
+
+## Response
+
+The command won't return a response on success.
