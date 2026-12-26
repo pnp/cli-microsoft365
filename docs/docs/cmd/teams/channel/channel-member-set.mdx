@@ -42,6 +42,27 @@ m365 teams channel member set [options]
 
 <Global />
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions                 |
+  |-----------------|-----------------------------|
+  | Microsoft Graph | ChannelMember.ReadWrite.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                   |
+  |-----------------|-------------------------------|
+  | Microsoft Graph | ChannelMember.ReadWrite.Group |
+
+  </TabItem>
+</Tabs>
+
+If `teamName` is used, `Team.ReadBasic.All` is also required. If `channelName` is used, delegated authentication also requires `Channel.ReadBasic.All`, while application authentication also requires `ChannelSettings.Read.Group`.
+
 ## Examples
   
 Updates the role of the user to owner in the Microsoft Teams team with id 00000000-0000-0000-0000-000000000000 and channel id 19:00000000000000000000000000000000@thread.skype
