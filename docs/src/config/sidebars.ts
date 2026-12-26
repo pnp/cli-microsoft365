@@ -2017,6 +2017,15 @@ const sidebars: SidebarsConfig = {
           ]
         },
         {
+          managedapp: [
+            {
+              type: 'doc',
+              label: 'managedapp list',
+              id: 'cmd/pp/managedapp/managedapp-list'
+            }
+          ]
+        },
+        {
           managementapp: [
             {
               type: 'doc',

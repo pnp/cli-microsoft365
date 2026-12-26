@@ -890,6 +890,11 @@ export class Auth {
       resource = 'https://service.powerapps.com/';
     }
 
+    if (resource.endsWith('.api.powerplatform.com')) {
+      // environment- and tenant-specific hosts use the same audience as the Power Platform API
+      resource = 'https://api.powerplatform.com';
+    }
+
     if (resource === 'https://api.flow.microsoft.com') {
       resource = 'https://management.azure.com/';
     }
