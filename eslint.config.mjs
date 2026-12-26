@@ -44,6 +44,7 @@ const dictionary = [
   'container',
   'content',
   'conversation',
+  'create',
   'custom',
   'customizer',
   'dataverse',
@@ -142,8 +143,11 @@ const dictionary = [
   'type',
   'unit',
   'url',
+  'usage',
   'user',
   'value',
+  'version',
+  'versionpolicy',
   'web',
   'webhook'
 ];
