@@ -1,4 +1,6 @@
 import Global from '../../_global.mdx';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # teams chat member add
 
@@ -40,6 +42,25 @@ When you specify a value for `role`, consider the following:
 
 - `owner` can only be used for internal users.
 - `guest` can only be used for guest users.
+
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions          |
+  |-----------------|----------------------|
+  | Microsoft Graph | ChatMember.ReadWrite |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions              |
+  |-----------------|--------------------------|
+  | Microsoft Graph | ChatMember.ReadWrite.All |
+
+  </TabItem>
+</Tabs>
 
 ## Examples
 
