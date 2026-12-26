@@ -79,7 +79,7 @@ describe(commands.APP_REMOVE, () => {
       request.get,
       request.delete,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       entraApp.getAppRegistrationByAppId,
       entraApp.getAppRegistrationByAppName

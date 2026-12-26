@@ -3,6 +3,7 @@ import sinon from 'sinon';
 import { telemetry } from '../../../../telemetry.js';
 import auth from '../../../../Auth.js';
 import { cli } from '../../../../cli/cli.js';
+import { getDefaultSettingValue } from '../../../../settingsNames.js';
 import { CommandInfo } from '../../../../cli/CommandInfo.js';
 import { Logger } from '../../../../cli/Logger.js';
 import { CommandError } from '../../../../Command.js';
@@ -58,7 +59,7 @@ describe(commands.LISTITEM_ATTACHMENT_ADD, () => {
       }
     };
     loggerLogSpy = sinon.spy(logger, 'log');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake(((_, defaultValue) => defaultValue));
+    sinon.stub(cli, 'getSetting').callsFake(((settingName) => getDefaultSettingValue(settingName)));
   });
 
   afterEach(() => {
@@ -66,7 +67,7 @@ describe(commands.LISTITEM_ATTACHMENT_ADD, () => {
       fs.existsSync,
       fs.readFileSync,
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

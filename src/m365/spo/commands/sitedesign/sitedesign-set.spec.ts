@@ -50,7 +50,7 @@ describe(commands.SITEDESIGN_SET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

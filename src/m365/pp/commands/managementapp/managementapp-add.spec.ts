@@ -53,7 +53,7 @@ describe(commands.MANAGEMENTAPP_ADD, () => {
     sinonUtil.restore([
       request.get,
       request.put,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       entraApp.getAppRegistrationByObjectId,
       entraApp.getAppRegistrationByAppName

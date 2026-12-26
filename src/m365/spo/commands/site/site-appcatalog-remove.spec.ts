@@ -14,7 +14,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import { spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command from './site-appcatalog-remove.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.SITE_APPCATALOG_REMOVE, () => {
   let log: any[];
@@ -64,7 +64,7 @@ describe(commands.SITE_APPCATALOG_REMOVE, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.promptForConfirmation
     ]);
   });
@@ -214,12 +214,12 @@ describe(commands.SITE_APPCATALOG_REMOVE, () => {
   });
 
   it('fails validation when the url option not specified', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({

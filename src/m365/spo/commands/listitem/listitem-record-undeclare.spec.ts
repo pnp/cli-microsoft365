@@ -106,7 +106,7 @@ describe(commands.LISTITEM_RECORD_UNDECLARE, () => {
     sinonUtil.restore([
       request.post,
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

@@ -17,7 +17,7 @@ describe(commands.OPEN, () => {
   let log: string[];
   let logger: Logger;
   let openStub: sinon.SinonStub;
-  let getSettingWithDefaultValueStub: sinon.SinonStub;
+  let getSettingStub: sinon.SinonStub;
   let loggerLogSpy: sinon.SinonSpy;
   let commandInfo: CommandInfo;
   let commandOptionsSchema: typeof options;
@@ -56,12 +56,12 @@ describe(commands.OPEN, () => {
     };
     loggerLogSpy = sinon.spy(logger, 'log');
     openStub = sinon.stub(browserUtil, 'open').resolves();
-    getSettingWithDefaultValueStub = sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((() => false));
+    getSettingStub = sinon.stub(cli, 'getSetting').callsFake((() => false));
   });
 
   afterEach(() => {
     openStub.restore();
-    getSettingWithDefaultValueStub.restore();
+    getSettingStub.restore();
   });
 
   after(() => {
@@ -120,8 +120,8 @@ describe(commands.OPEN, () => {
   });
 
   it('shows message with url when the app specified with the appId is found (using autoOpenInBrowser)', async () => {
-    getSettingWithDefaultValueStub.restore();
-    getSettingWithDefaultValueStub = sinon.stub(cli, 'getSettingWithDefaultValue').returns(true);
+    getSettingStub.restore();
+    getSettingStub = sinon.stub(cli, 'getSetting').returns(true);
 
     openStub.restore();
     openStub = sinon.stub(browserUtil, 'open').callsFake(async (url) => {
@@ -141,8 +141,8 @@ describe(commands.OPEN, () => {
   });
 
   it('shows message with preview-url when the app specified with the appId is found (using autoOpenInBrowser)', async () => {
-    getSettingWithDefaultValueStub.restore();
-    getSettingWithDefaultValueStub = sinon.stub(cli, 'getSettingWithDefaultValue').returns(true);
+    getSettingStub.restore();
+    getSettingStub = sinon.stub(cli, 'getSetting').returns(true);
 
     openStub.restore();
     openStub = sinon.stub(browserUtil, 'open').callsFake(async (url) => {
@@ -171,8 +171,8 @@ describe(commands.OPEN, () => {
       throw 'Invalid url';
     });
 
-    getSettingWithDefaultValueStub.restore();
-    getSettingWithDefaultValueStub = sinon.stub(cli, 'getSettingWithDefaultValue').returns(true);
+    getSettingStub.restore();
+    getSettingStub = sinon.stub(cli, 'getSetting').returns(true);
 
     const appId = "9b1b1e42-794b-4c71-93ac-5ed92488b67f";
     await assert.rejects(command.action(logger, {

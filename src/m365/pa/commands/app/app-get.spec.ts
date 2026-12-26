@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import paAppListCommand from '../app/app-list.js';
 import command, { options } from './app-get.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
 describe(commands.APP_GET, () => {
@@ -527,7 +527,7 @@ describe(commands.APP_GET, () => {
       request.get,
       cli.executeCommand,
       cli.executeCommandWithOutput,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -545,12 +545,12 @@ describe(commands.APP_GET, () => {
   });
 
   it('fails validation if name or displayName not specified', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({});
@@ -558,12 +558,12 @@ describe(commands.APP_GET, () => {
   });
 
   it('fails validation if name and displayName are both specified', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ name: "5369f386-e380-46cb-82a4-4e18f9e4f3a7", displayName: "Playwright" });

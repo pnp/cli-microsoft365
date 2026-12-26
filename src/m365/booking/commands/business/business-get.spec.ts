@@ -6,7 +6,7 @@ import { CommandInfo } from '../../../../cli/CommandInfo.js';
 import { Logger } from '../../../../cli/Logger.js';
 import { CommandError } from '../../../../Command.js';
 import request from '../../../../request.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { telemetry } from '../../../../telemetry.js';
 import { formatting } from '../../../../utils/formatting.js';
 import { pid } from '../../../../utils/pid.js';
@@ -66,7 +66,7 @@ describe(commands.BUSINESS_GET, () => {
     sinonUtil.restore([
       request.get,
       cli.executeCommandWithOutput,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -135,12 +135,12 @@ describe(commands.BUSINESS_GET, () => {
   });
 
   it('fails when multiple businesses found with same name', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async (opts) => {
@@ -167,12 +167,12 @@ describe(commands.BUSINESS_GET, () => {
       return Promise.reject('Invalid request');
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === 'prompt') {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(cli, 'handleMultipleResultsFound').resolves(businessResponse);

@@ -57,7 +57,7 @@ describe(commands.FILE_REMOVE, () => {
     sinonUtil.restore([
       request.post,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

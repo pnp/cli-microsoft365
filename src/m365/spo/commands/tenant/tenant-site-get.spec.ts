@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './tenant-site-get.js';
 import { spo, TenantSiteProperties } from '../../../../utils/spo.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.TENANT_SITE_GET, () => {
   const adminUrl = 'https://contoso-admin.sharepoint.com';
@@ -167,12 +167,12 @@ describe(commands.TENANT_SITE_GET, () => {
     auth.connection.active = true;
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
   });
 

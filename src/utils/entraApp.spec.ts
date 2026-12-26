@@ -5,7 +5,7 @@ import { cli } from '../cli/cli.js';
 import request from '../request.js';
 import { sinonUtil } from './sinonUtil.js';
 import { formatting } from './formatting.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 describe('utils/entraApp', () => {
   const appObjectId = 'fc33aa61-cf0e-46b6-9506-f633347202ab';
@@ -16,7 +16,7 @@ describe('utils/entraApp', () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -146,12 +146,12 @@ describe('utils/entraApp', () => {
   });
 
   it('throws error message when multiple applications were found using getAppRegistrationByAppName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

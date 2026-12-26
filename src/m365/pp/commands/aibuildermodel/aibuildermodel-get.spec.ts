@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './aibuildermodel-get.js';
 import { session } from '../../../../utils/session.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
 describe(commands.AIBUILDERMODEL_GET, () => {
@@ -81,12 +81,12 @@ describe(commands.AIBUILDERMODEL_GET, () => {
     auth.connection.active = true;
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === 'prompt') {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
   });
 
@@ -110,7 +110,7 @@ describe(commands.AIBUILDERMODEL_GET, () => {
     sinonUtil.restore([
       request.get,
       powerPlatform.getDynamicsInstanceApiUrl,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -166,12 +166,12 @@ describe(commands.AIBUILDERMODEL_GET, () => {
   });
 
   it('throws error when multiple AI builder models with same name were found', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(powerPlatform, 'getDynamicsInstanceApiUrl').callsFake(async () => envUrl);

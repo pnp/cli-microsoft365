@@ -12,7 +12,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command from './task-remove.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
 describe(commands.TASK_REMOVE, () => {
@@ -50,7 +50,7 @@ describe(commands.TASK_REMOVE, () => {
     sinonUtil.restore([
       request.get,
       request.delete,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -272,12 +272,12 @@ describe(commands.TASK_REMOVE, () => {
   });
 
   it('fails validation if both listName and listId are not set', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({
@@ -291,12 +291,12 @@ describe(commands.TASK_REMOVE, () => {
   });
 
   it('fails validation if both listName and listId are set', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({

@@ -80,7 +80,7 @@ export const prompt = {
       inquirerInput = await import('@inquirer/input');
     }
 
-    const errorOutput: string = cli.getSettingWithDefaultValue(settingsNames.errorOutput, 'stderr');
+    const errorOutput: string = cli.getSetting(settingsNames.errorOutput);
 
     return inquirerInput
       .default(config, { output: errorOutput === 'stderr' ? process.stderr : process.stdout });
@@ -92,7 +92,7 @@ export const prompt = {
       inquirerConfirm = await import('@inquirer/confirm');
     }
 
-    const errorOutput: string = cli.getSettingWithDefaultValue(settingsNames.errorOutput, 'stderr');
+    const errorOutput: string = cli.getSetting(settingsNames.errorOutput);
 
     return inquirerConfirm.default(config, { output: errorOutput === 'stderr' ? process.stderr : process.stdout });
   },
@@ -103,8 +103,8 @@ export const prompt = {
       inquirerSelect = await import('@inquirer/select');
     }
 
-    const errorOutput: string = cli.getSettingWithDefaultValue(settingsNames.errorOutput, 'stderr');
-    const promptPageSizeCap: number = cli.getSettingWithDefaultValue(settingsNames.promptListPageSize, 7);
+    const errorOutput: string = cli.getSetting(settingsNames.errorOutput);
+    const promptPageSizeCap: number = cli.getSetting(settingsNames.promptListPageSize);
 
     if (!config.pageSize) {
       config.pageSize = Math.min(config.choices.length, promptPageSizeCap);

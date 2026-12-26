@@ -72,7 +72,7 @@ describe(commands.CUSTOMACTION_SET, () => {
       request.post,
       (command as any).updateCustomAction,
       (command as any).searchAllScopes,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

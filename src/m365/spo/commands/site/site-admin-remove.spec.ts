@@ -87,7 +87,7 @@ describe(commands.SITE_ADMIN_REMOVE, () => {
       entraGroup.getGroupById,
       entraGroup.getGroupByDisplayName,
       entraUser.getUpnByUserId,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.promptForConfirmation,
       spo.getSiteAdminPropertiesByUrl
     ]);

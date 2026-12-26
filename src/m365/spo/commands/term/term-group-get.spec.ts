@@ -58,7 +58,7 @@ describe(commands.TERM_GROUP_GET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

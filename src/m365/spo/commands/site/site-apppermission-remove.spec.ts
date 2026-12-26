@@ -12,7 +12,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command from './site-apppermission-remove.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.SITE_APPPERMISSION_REMOVE, () => {
   let log: string[];
@@ -102,7 +102,7 @@ describe(commands.SITE_APPPERMISSION_REMOVE, () => {
       request.delete,
       global.setTimeout,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -120,12 +120,12 @@ describe(commands.SITE_APPPERMISSION_REMOVE, () => {
   });
 
   it('fails validation with an incorrect URL', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({
@@ -157,12 +157,12 @@ describe(commands.SITE_APPPERMISSION_REMOVE, () => {
   });
 
   it('fails validation if appId or appDisplayName or id options are not passed', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({
@@ -174,12 +174,12 @@ describe(commands.SITE_APPPERMISSION_REMOVE, () => {
   });
 
   it('fails validation if appId, appDisplayName and id options are passed (multiple options)', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({
@@ -194,12 +194,12 @@ describe(commands.SITE_APPPERMISSION_REMOVE, () => {
   });
 
   it('fails validation if appId and appDisplayName both are passed (multiple options)', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({
@@ -213,12 +213,12 @@ describe(commands.SITE_APPPERMISSION_REMOVE, () => {
   });
 
   it('fails validation if appId and id options are passed (multiple options)', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({
@@ -232,12 +232,12 @@ describe(commands.SITE_APPPERMISSION_REMOVE, () => {
   });
 
   it('fails validation if appDisplayName and id options are passed (multiple options)', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({

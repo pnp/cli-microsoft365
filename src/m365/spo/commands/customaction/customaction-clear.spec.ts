@@ -71,7 +71,7 @@ describe(commands.CUSTOMACTION_CLEAR, () => {
     sinonUtil.restore([
       request.post,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

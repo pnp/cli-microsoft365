@@ -13,7 +13,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './message-get.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.MESSAGE_GET, () => {
   const messageId = 'AAMkAGVmMDEzMTM4LTZmYWUtNDdkNC1hMDZiLTU1OGY5OTZhYmY4OABGAAAAAAAiQ8W967B7TKBjgx9rVEURBwAiIsqMbYjsT5e-T7KzowPTAAAAAAEMAAAiIsqMbYjsT5e-T7KzowPTAALvuv07AAA=';
@@ -115,7 +115,7 @@ describe(commands.MESSAGE_GET, () => {
     sinonUtil.restore([
       request.get,
       accessToken.isAppOnlyAccessToken,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -246,12 +246,12 @@ describe(commands.MESSAGE_GET, () => {
   });
 
   it('fails validation if id is empty', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const actual = commandOptionsSchema.safeParse({});
     assert.strictEqual(actual.success, false);

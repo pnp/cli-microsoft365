@@ -65,7 +65,7 @@ describe(commands.M365GROUP_USER_REMOVE, () => {
       request.get,
       request.delete,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       entraUser.getUserIdsByUpns,
       entraGroup.isUnifiedGroup,
       entraGroup.getGroupIdByDisplayName

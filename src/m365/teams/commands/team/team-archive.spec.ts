@@ -49,7 +49,7 @@ describe(commands.TEAM_ARCHIVE, () => {
     sinonUtil.restore([
       request.get,
       request.post,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

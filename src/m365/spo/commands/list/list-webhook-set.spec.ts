@@ -13,7 +13,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command from './list-webhook-set.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.LIST_WEBHOOK_SET, () => {
   let log: any[];
@@ -47,7 +47,7 @@ describe(commands.LIST_WEBHOOK_SET, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.patch,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -347,12 +347,12 @@ describe(commands.LIST_WEBHOOK_SET, () => {
   });
 
   it('fails validation if webhook id option is not passed', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({

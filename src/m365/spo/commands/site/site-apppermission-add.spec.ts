@@ -12,7 +12,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command from './site-apppermission-add.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.SITE_APPPERMISSION_ADD, () => {
   let log: string[];
@@ -57,7 +57,7 @@ describe(commands.SITE_APPPERMISSION_ADD, () => {
       request.post,
       request.patch,
       global.setTimeout,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -98,12 +98,12 @@ describe(commands.SITE_APPPERMISSION_ADD, () => {
   });
 
   it('fails validation if both appId and appDisplayName options are not specified', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({

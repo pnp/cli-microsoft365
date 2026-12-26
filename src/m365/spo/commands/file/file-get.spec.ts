@@ -126,7 +126,7 @@ describe(commands.FILE_GET, () => {
       request.get,
       fs.createWriteStream,
       spo.getFileRoleAssignments,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

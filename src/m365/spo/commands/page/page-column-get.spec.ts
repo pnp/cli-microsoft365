@@ -111,7 +111,7 @@ describe(commands.PAGE_COLUMN_GET, () => {
     sinonUtil.restore([
       request.get,
       ClientSidePage.fromHtml,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

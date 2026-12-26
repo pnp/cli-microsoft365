@@ -13,7 +13,7 @@ import { entraGroup } from '../../../../utils/entraGroup.js';
 import { cli } from '../../../../cli/cli.js';
 import { CommandInfo } from '../../../../cli/CommandInfo.js';
 import command, { options } from './group-remove.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { formatting } from '../../../../utils/formatting.js';
 
 describe(commands.GROUP_REMOVE, () => {
@@ -55,7 +55,7 @@ describe(commands.GROUP_REMOVE, () => {
       request.get,
       request.delete,
       entraGroup.getGroupIdByDisplayName,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound,
       cli.promptForConfirmation
     ]);
@@ -159,12 +159,12 @@ describe(commands.GROUP_REMOVE, () => {
   });
 
   it('handles error when multiple groups with the specified displayName found', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

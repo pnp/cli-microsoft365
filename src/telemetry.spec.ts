@@ -2,7 +2,7 @@ import assert from 'assert';
 import sinon from 'sinon';
 import { cli } from './cli/cli.js';
 import { googleAnalytics } from './googleAnalytics.js';
-import { settingsNames } from './settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from './settingsNames.js';
 import { telemetry } from './telemetry.js';
 import { pid } from './utils/pid.js';
 import { session } from './utils/session.js';
@@ -21,7 +21,7 @@ describe('Telemetry', () => {
 
   afterEach(() => {
     sinonUtil.restore([
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       (telemetry as any).trackTelemetry
     ]);
     trackEventStub.resetHistory();
@@ -33,12 +33,12 @@ describe('Telemetry', () => {
   });
 
   it(`doesn't log an event when disableTelemetry is set`, async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.disableTelemetry) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     await telemetry.trackEvent('foo bar', {});
     assert(trackEventStub.notCalled, 'trackEventStub called');
@@ -46,12 +46,12 @@ describe('Telemetry', () => {
   });
 
   it('logs an event when disableTelemetry is not set', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.disableTelemetry) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     await telemetry.trackEvent('foo bar', {});
     assert(trackEventStub.called, 'trackEventStub not called');
@@ -59,12 +59,12 @@ describe('Telemetry', () => {
   });
 
   it(`doesn't log the exception when disableTelemetry is set`, async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.disableTelemetry) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     await telemetry.trackEvent('foo bar', {}, 'error');
     assert(trackEventStub.notCalled, 'trackEventStub called');
@@ -72,12 +72,12 @@ describe('Telemetry', () => {
   });
 
   it('logs the exception when disableTelemetry is not set', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.disableTelemetry) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     await telemetry.trackEvent('foo bar', {}, 'error');
     assert(trackEventStub.notCalled, 'trackEventStub called');
@@ -85,12 +85,12 @@ describe('Telemetry', () => {
   });
 
   it(`logs unknown for shell and host if it couldn't resolve the parent process name`, async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.disableTelemetry) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     sinonUtil.restore(pid.getProcessName);
     sinon.stub(pid, 'getProcessName').returns(undefined);
@@ -101,12 +101,12 @@ describe('Telemetry', () => {
   });
 
   it(`fails silently when submitting telemetry fails`, async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.disableTelemetry) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     sinonUtil.restore(googleAnalytics.trackEvent);
     sinon.stub(googleAnalytics, 'trackEvent').throws(new Error('foo'));

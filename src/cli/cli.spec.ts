@@ -11,7 +11,7 @@ import { z } from 'zod';
 import Command, { CommandError, globalOptionsZod } from '../Command.js';
 import AnonymousCommand from '../m365/base/AnonymousCommand.js';
 import cliCompletionUpdateCommand from '../m365/cli/commands/completion/completion-clink-update.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 import { telemetry } from '../telemetry.js';
 import { browserUtil } from '../utils/browserUtil.js';
 import { md } from '../utils/md.js';
@@ -611,7 +611,7 @@ describe('cli', () => {
       prompt.forInput,
       prompt.forSelection,
       prompt.forConfirmation,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.loadAllCommandsInfo,
       cli.getConfig().get,
       cli.loadCommandFromFile,
@@ -752,7 +752,7 @@ describe('cli', () => {
       }
       return undefined;
     });
-    sinon.stub(cli, 'getSettingWithDefaultValue').returns('full');
+    sinon.stub(cli, 'getSetting').returns('full');
     await cli.execute(['cli', 'completion', 'clink', 'update', '-h', '1']);
 
     assert(log.some(l => l.indexOf('OPTIONS') > -1), 'Options section not found');
@@ -956,11 +956,11 @@ describe('cli', () => {
       return undefined;
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return undefined;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock');
@@ -983,12 +983,12 @@ describe('cli', () => {
       return undefined;
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock optionsets');
@@ -1011,12 +1011,12 @@ describe('cli', () => {
       return undefined;
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock optionsets');
@@ -1046,12 +1046,12 @@ describe('cli', () => {
       return undefined;
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock optionsets');
@@ -1080,12 +1080,12 @@ describe('cli', () => {
       return undefined;
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock optionsets');
@@ -1108,11 +1108,11 @@ describe('cli', () => {
 
   it(`prompts for required options`, async () => {
     const promptStub: sinon.SinonStub = sinon.stub(prompt, 'forInput').resolves("test");
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return 'true';
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock');
@@ -1123,14 +1123,14 @@ describe('cli', () => {
 
   it(`prompts for required options when autocomplete has items`, async () => {
     const promptStub: sinon.SinonStub = sinon.stub(prompt, 'forSelection').resolves("value1");
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return 'true';
       }
       if (settingName === settingsNames.promptListPageSize) {
         return 10;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock autocomplete');
@@ -1150,11 +1150,11 @@ describe('cli', () => {
 
     const promptInputStub: sinon.SinonStub = sinon.stub(prompt, 'forInput').resolves('Test 123');
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return 'true';
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock optionsets');
     await cli.execute(['cli', 'mock', 'optionsets']);
@@ -1173,11 +1173,11 @@ describe('cli', () => {
       return (config.choices[0] as Choice<any>).value;
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return 'true';
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock optionsets');
     await cli.execute(['cli', 'mock', 'optionsets', '--opt1', 'testvalue', '--opt2', 'testvalue']);
@@ -1197,11 +1197,11 @@ describe('cli', () => {
 
     const promptInputStub: sinon.SinonStub = sinon.stub(prompt, 'forInput').resolves('Test 123');
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return 'true';
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock optionsets');
     await cli.execute(['cli', 'mock', 'optionsets', '--opt2', 'testvalue']);
@@ -1220,11 +1220,11 @@ describe('cli', () => {
       return (config.choices[0] as Choice<any>).value;
     });
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return 'true';
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock optionsets');
     await cli.execute(['cli', 'mock', 'optionsets', '--opt2', 'testvalue', '--opt3', 'opt 3', '--opt4', 'opt 4']);
@@ -1292,11 +1292,11 @@ describe('cli', () => {
   it(`prompts for missing required options when validating schema and prompting enabled`, (done) => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema required');
     sinon.stub(prompt, 'forInput').resolves('test');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
     cli
@@ -1315,12 +1315,12 @@ describe('cli', () => {
   it(`processes prompted required options before rerunning schema validation`, async () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema processed required');
     sinon.stub(prompt, 'forInput').resolves('/sites/branding/assets');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1336,12 +1336,12 @@ describe('cli', () => {
   it(`shows an error when processing prompted required options fails`, async () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema processed required');
     sinon.stub(prompt, 'forInput').resolves('/sites/branding/assets');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const processOptionsStub = sinon.stub(mockCommandWithSchemaAndProcessedRequiredOptions, 'processOptions');
@@ -1367,12 +1367,12 @@ describe('cli', () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined');
     sinon.stub(prompt, 'forSelection').resolves('certificateFile');
     sinon.stub(prompt, 'forInput').resolves('/path/to/cert.pem');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const processOptionsStub = sinon.stub(mockCommandWithRefinedSchema, 'processOptions');
@@ -1403,11 +1403,11 @@ describe('cli', () => {
 
   it(`shows validation error for missing required options when validating schema and prompting disabled`, (done) => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema required');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
     cli
@@ -1425,12 +1425,12 @@ describe('cli', () => {
 
   it('does not prompt for an invalid supplied number when prompting is enabled', async () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema number required');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const promptForValueSpy = sinon.spy(cli, 'promptForValue');
 
@@ -1451,12 +1451,12 @@ describe('cli', () => {
 
   it('shows the numeric validation error for an invalid supplied number when prompting is disabled', async () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema number required');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     await assert.rejects(cli.execute([
@@ -1475,11 +1475,11 @@ describe('cli', () => {
 
   it(`throws error if coercing value fails when validating schema`, (done) => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema bool required');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     sinon.stub(cli, 'promptForValue').resolves('nonbool');
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
@@ -1519,11 +1519,11 @@ describe('cli', () => {
     const promptInputStub: sinon.SinonStub = sinon.stub(prompt, 'forInput')
       .onFirstCall().resolves('user@contoso.com')
       .onSecondCall().resolves('pass@word1');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1537,11 +1537,11 @@ describe('cli', () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined');
     const promptSelectionStub: sinon.SinonStub = sinon.stub(prompt, 'forSelection').resolves('certificateFile');
     const promptInputStub: sinon.SinonStub = sinon.stub(prompt, 'forInput').resolves('/path/to/cert.pem');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1558,11 +1558,11 @@ describe('cli', () => {
 
   it(`exits with error for non-required/non-optionSet errors in refined schema when prompting enabled`, (done) => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1581,11 +1581,11 @@ describe('cli', () => {
 
   it(`exits with proper error when prompting disabled and refined schema validation fails`, (done) => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1606,11 +1606,11 @@ describe('cli', () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined coercion');
     sinon.stub(prompt, 'forSelection').resolves('optC');
     sinon.stub(prompt, 'forInput').resolves('true');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1623,11 +1623,11 @@ describe('cli', () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined coercion');
     sinon.stub(prompt, 'forSelection').resolves('optC');
     sinon.stub(prompt, 'forInput').resolves('false');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1640,11 +1640,11 @@ describe('cli', () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined coercion');
     sinon.stub(prompt, 'forSelection').resolves('optA');
     sinon.stub(prompt, 'forInput').resolves('42');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1657,12 +1657,12 @@ describe('cli', () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined coercion');
     sinon.stub(prompt, 'forSelection').resolves('optE');
     sinon.stub(prompt, 'forInput').resolves('5');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1676,12 +1676,12 @@ describe('cli', () => {
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock schema refined coercion');
     sinon.stub(prompt, 'forSelection').resolves('optE');
     sinon.stub(prompt, 'forInput').resolves('true');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
 
@@ -1823,7 +1823,7 @@ describe('cli', () => {
   });
 
   it('calls prompt tool when command shows interactive prompt and executed with output', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').returns(true);
+    sinon.stub(cli, 'getSetting').returns(true);
 
     const promptStub: sinon.SinonStub = sinon.stub(prompt, 'forSelection').resolves("test" as any);
     const mockCommandWithHandleMultipleResultsFound = new MockCommandWithHandleMultipleResultsFound();
@@ -1833,7 +1833,7 @@ describe('cli', () => {
   });
 
   it('throws error when interactive mode not set', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').returns(false);
+    sinon.stub(cli, 'getSetting').returns(false);
     await assert.rejects((cli.handleMultipleResultsFound(`Multiple values with name found.`, { '1': { 'id': '1', 'title': 'Option1' }, '2': { 'id': '2', 'title': 'Option2' } })
     ), 'error');
   });
@@ -1948,11 +1948,11 @@ describe('cli', () => {
       "header1": "value1item1",
       "header2": "value2item1"
     };
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.csvHeader) {
         return false;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const expected = "value1item1,value2item1\n";
@@ -1965,11 +1965,11 @@ describe('cli', () => {
       "header1": "value1item1",
       "header2": "value2item1"
     };
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.csvQuoted) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const expected = "\"header1\",\"header2\"\n\"value1item1\",\"value2item1\"\n";
@@ -1982,11 +1982,11 @@ describe('cli', () => {
       "header1": "value1item1",
       "header2": ""
     };
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.csvQuotedEmpty) {
         return true;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const expected = "header1,header2\nvalue1item1,\"\"\n";
@@ -1999,17 +1999,14 @@ describe('cli', () => {
       "header1": "value1item1",
       "header2": "value2item1"
     };
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.csvQuoted) {
         return true;
       }
-      return defaultValue;
-    });
-    sinon.stub(cli.getConfig(), 'get').callsFake((settingName) => {
       if (settingName === settingsNames.csvQuote) {
-        return "_";
+        return '_';
       }
-      return null;
+      return getDefaultSettingValue(settingName);
     });
 
     const expected = "_header1_,_header2_\n_value1item1_,_value2item1_\n";
@@ -2302,11 +2299,11 @@ describe('cli', () => {
   it(`populates option from context file`, async () => {
     sinon.stub(fs, 'existsSync').callsFake((path) => path.toString() === '.m365rc.json');
     sinon.stub(fs, 'readFileSync').onCall(0).returns('{"context": {"parameterY": "456"}}').onCall(1).returns('{}');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return undefined;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock');
 
@@ -2317,11 +2314,11 @@ describe('cli', () => {
   it(`populates option from context file (debug mode)`, async () => {
     sinon.stub(fs, 'existsSync').callsFake((path) => path.toString() === '.m365rc.json');
     sinon.stub(fs, 'readFileSync').onCall(0).returns('{"context": {"parameterY": "456"}}').onCall(1).returns('{}');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return undefined;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock');
 
@@ -2332,11 +2329,11 @@ describe('cli', () => {
   it(`runs properly when context m365rc file found but without any context`, async () => {
     sinon.stub(fs, 'existsSync').callsFake((path) => path.toString() === '.m365rc.json');
     sinon.stub(fs, 'readFileSync').onCall(0).returns('{}').onCall(1).returns('{}');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return undefined;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock');
 
@@ -2347,11 +2344,11 @@ describe('cli', () => {
   it(`throws error when context json parse fails`, async () => {
     sinon.stub(fs, 'existsSync').callsFake((path) => path.toString() === '.m365rc.json');
     sinon.stub(fs, 'readFileSync').onCall(0).returns('I will not parse').onCall(1).returns('{}');
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return undefined;
       }
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     cli.commandToExecute = cli.commands.find(c => c.name === 'cli mock');
     try {
@@ -2446,7 +2443,7 @@ describe('cli', () => {
 
   it(`logs error to console stderr`, async () => {
     sinonUtil.restore(cli.error);
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((_, defaultValue) => defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => getDefaultSettingValue(settingName));
     const consoleErrorStub = sinon.stub(console, 'error').returns();
 
     await cli.error('Message');
@@ -2468,8 +2465,88 @@ describe('cli', () => {
   it(`returns stored configuration value when available`, () => {
     const config = cli.getConfig();
     sinon.stub(config, 'get').returns('value');
-    const actualValue = cli.getSettingWithDefaultValue('key', '');
+    const actualValue = cli.getSetting('key');
     assert.strictEqual(actualValue, 'value');
+  });
+
+  it('returns the default configuration value when no value is configured', () => {
+    const config = cli.getConfig();
+    sinon.stub(config, 'get').returns(undefined);
+    const actualValue = cli.getSetting(settingsNames.output);
+    assert.strictEqual(actualValue, 'json');
+  });
+
+  it('returns undefined when no value or default is available', () => {
+    const config = cli.getConfig();
+    sinon.stub(config, 'get').returns(undefined);
+    const actualValue = cli.getSetting(settingsNames.clientSecret);
+    assert.strictEqual(actualValue, undefined);
+  });
+
+  [false, 0, ''].forEach(configuredValue => {
+    it(`returns configured falsy value ${JSON.stringify(configuredValue)}`, () => {
+      const config = cli.getConfig();
+      sinon.stub(config, 'get').returns(configuredValue);
+      const actualValue = cli.getSetting(settingsNames.prompt);
+      assert.strictEqual(actualValue, configuredValue);
+    });
+  });
+
+  it('returns the client ID from the environment when no value is configured', () => {
+    const previousClientId = process.env.CLIMICROSOFT365_ENTRAAPPID;
+    process.env.CLIMICROSOFT365_ENTRAAPPID = '00000000-0000-0000-c000-000000000001';
+    const config = cli.getConfig();
+    sinon.stub(config, 'get').returns(undefined);
+
+    try {
+      const actualValue = cli.getSetting(settingsNames.clientId);
+      assert.strictEqual(actualValue, '00000000-0000-0000-c000-000000000001');
+    }
+    finally {
+      if (previousClientId === undefined) {
+        delete process.env.CLIMICROSOFT365_ENTRAAPPID;
+      }
+      else {
+        process.env.CLIMICROSOFT365_ENTRAAPPID = previousClientId;
+      }
+    }
+  });
+
+  it('returns the tenant ID from the environment when no value is configured', () => {
+    const previousTenantId = process.env.CLIMICROSOFT365_TENANT;
+    process.env.CLIMICROSOFT365_TENANT = '00000000-0000-0000-c000-000000000001';
+    const config = cli.getConfig();
+    sinon.stub(config, 'get').returns(undefined);
+
+    try {
+      const actualValue = cli.getSetting(settingsNames.tenantId);
+      assert.strictEqual(actualValue, '00000000-0000-0000-c000-000000000001');
+    }
+    finally {
+      if (previousTenantId === undefined) {
+        delete process.env.CLIMICROSOFT365_TENANT;
+      }
+      else {
+        process.env.CLIMICROSOFT365_TENANT = previousTenantId;
+      }
+    }
+  });
+
+  it('returns common when no tenant ID is configured or set in the environment', () => {
+    const previousTenantId = process.env.CLIMICROSOFT365_TENANT;
+    delete process.env.CLIMICROSOFT365_TENANT;
+    const config = cli.getConfig();
+    sinon.stub(config, 'get').returns(undefined);
+
+    try {
+      const actualValue = cli.getSetting(settingsNames.tenantId);
+      assert.strictEqual(actualValue, 'common');
+    }
+    finally {
+      if (previousTenantId !== undefined) {
+        process.env.CLIMICROSOFT365_TENANT = previousTenantId;
+      }
+    }
   });
 
   it('returns true, for the method shouldTrimOutput, when output is text', () => {
@@ -2541,12 +2618,12 @@ describe('cli', () => {
 
     const promptInputStub = sinon.stub(prompt, 'forInput').resolves('/path/to/selected-cert.pem');
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
@@ -2579,12 +2656,12 @@ describe('cli', () => {
 
   it('returns a validation error instead of prompting when multiple event receiver list selectors are specified', async () => {
     cli.commandToExecute = cli.commands.find(c => c.name === spoEventreceiverGetCommand.name);
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const promptForValueSpy = sinon.spy(cli, 'promptForValue');
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
@@ -2615,12 +2692,12 @@ describe('cli', () => {
 
   it('returns a validation error instead of prompting when site scope is combined with a list selector', async () => {
     cli.commandToExecute = cli.commands.find(c => c.name === spoEventreceiverGetCommand.name);
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
     const promptForValueSpy = sinon.spy(cli, 'promptForValue');
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
@@ -2654,12 +2731,12 @@ describe('cli', () => {
       c => c.name === 'cli mock schema enum required'
     );
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const promptForValueStub = sinon
@@ -2688,12 +2765,12 @@ describe('cli', () => {
       c => c.name === 'cli mock schema enum required'
     );
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const executeCommandSpy = sinon.spy(cli, 'executeCommand');
@@ -2719,12 +2796,12 @@ describe('cli', () => {
       c => c.name === 'cli mock schema enum required'
     );
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return true;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const promptForValueSpy = sinon.spy(cli, 'promptForValue');
@@ -2754,12 +2831,12 @@ describe('cli', () => {
       c => c.name === 'cli mock schema'
     );
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const schemaStub = sinon.stub(mockCommandWithSchema, 'getSchemaToParse').returns(
