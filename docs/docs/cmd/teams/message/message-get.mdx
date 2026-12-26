@@ -31,6 +31,27 @@ m365 teams message get [options]
 
 You can only retrieve a message from a Microsoft Teams team if you are a member of that team.
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions             |
+  |-----------------|-------------------------|
+  | Microsoft Graph | ChannelMessage.Read.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions               |
+  |-----------------|---------------------------|
+  | Microsoft Graph | ChannelMessage.Read.Group |
+
+  This application permission uses [resource-specific consent](https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/rsc/resource-specific-consent). Declare it in a Teams app manifest and obtain consent when installing the app in the target team, rather than through the Entra app registration API-permissions workflow.
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Retrieve the specified message from a channel of the Microsoft Teams team.
