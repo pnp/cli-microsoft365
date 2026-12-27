@@ -281,12 +281,14 @@ describe(commands.LOGIN, () => {
     sinonUtil.restore(config.get);
     sinon.stub(config, 'get').callsFake(setting => {
       if (setting === settingsNames.clientCertificateFile) {
-        return 'certificate';
+        return 'certificate.pfx';
       }
       else {
         return undefined;
       }
     });
+    sinon.stub(fs, 'readFileSync').withArgs('certificate.pfx').returns(Buffer.from('certificate'));
+
     await command.action(logger, {
       options: commandOptionsSchema.parse({
         appId: '00000000-0000-0000-0000-000000000000',
@@ -296,7 +298,7 @@ describe(commands.LOGIN, () => {
       })
     });
     assert.strictEqual(auth.connection.authType, AuthType.Certificate, 'Incorrect authType set');
-    assert.strictEqual(auth.connection.certificate, 'certificate', 'Incorrect certificate set');
+    assert.strictEqual(auth.connection.certificate, Buffer.from('certificate').toString('base64'), 'Incorrect certificate set');
     assert.strictEqual(auth.connection.thumbprint, 'thumbprint', 'Incorrect thumbprint set');
   });
 
