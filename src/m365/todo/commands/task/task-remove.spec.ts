@@ -173,7 +173,7 @@ describe(commands.TASK_REMOVE, () => {
         id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIhAAA=",
         listId: "BBMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIhBBB="
       })
-    } as any);
+    });
     assert.strictEqual(log.length, 0);
   });
 
@@ -206,8 +206,7 @@ describe(commands.TASK_REMOVE, () => {
         id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIhAAA=",
         listName: "FooList"
       })
-    } as any), new CommandError('The list FooList cannot be found'));
-
+    }), new CommandError('The list FooList cannot be found'));
   });
 
   it('prompts before removing the To Do task when force option not passed', async () => {
@@ -245,18 +244,10 @@ describe(commands.TASK_REMOVE, () => {
         id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIhAAA=",
         listName: "Tasks"
       })
-    } as any);
+    });
 
     assert(confirmationStub.calledOnce);
   });
-
-
-
-
-
-
-
-
 
   it('fails validation with unknown options', () => {
     const actual = commandOptionsSchema.safeParse({ id: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNABGAAAAAACQ1l2jfH6VSZraktP8Z7auBwCbV93BagWITZhL3J6BMqhjAAAAAAESAACbV93BagWITZhL3J6BMqhjAAACqhRpAAA=', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', unknownOption: 'value' });
@@ -287,5 +278,4 @@ describe(commands.TASK_REMOVE, () => {
     const actual = commandOptionsSchema.safeParse({ listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=' });
     assert.strictEqual(actual.success, false);
   });
-
 });

@@ -89,10 +89,6 @@ describe(commands.TASK_GET, () => {
     assert.notStrictEqual(command.description, null);
   });
 
-
-
-
-
   it('fails to get To Do Task list when the specified task list does not exist', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
       if ((opts.url as string).indexOf(`/me/todo/lists?$filter=displayName eq '`) > -1) {
@@ -101,12 +97,8 @@ describe(commands.TASK_GET, () => {
       throw 'The specified task list does not exist';
     });
 
-    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ id: 'task-id', listName: 'Tasks List' }) } as any), new CommandError('The specified task list does not exist'));
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ id: 'task-id', listName: 'Tasks List' }) }), new CommandError('The specified task list does not exist'));
   });
-
-
-
-
 
   it('list a To Do task using listId', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
@@ -209,5 +201,4 @@ describe(commands.TASK_GET, () => {
     const actual = commandOptionsSchema.safeParse({ listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=' });
     assert.strictEqual(actual.success, false);
   });
-
 });

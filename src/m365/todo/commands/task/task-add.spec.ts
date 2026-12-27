@@ -112,7 +112,7 @@ describe(commands.TASK_ADD, () => {
         title: 'New task',
         listId: 'AQMkADlhMTRkOGEzLWQ1M2QtNGVkNS04NjdmLWU0NzJhMjZmZWNmMwAuAAADKvwNgAMNPE_zFNRJXVrU1wEAhHKQZHItDEOVCn8U3xuA2AABmQeVPwAAAA=='
       })
-    } as any);
+    });
     assert(loggerLogSpy.calledWith(postRequestData));
   });
 
@@ -123,7 +123,7 @@ describe(commands.TASK_ADD, () => {
         listName: 'Tasks List',
         debug: true
       })
-    } as any);
+    });
     assert(loggerLogSpy.calledWith(postRequestData));
   });
 
@@ -136,7 +136,7 @@ describe(commands.TASK_ADD, () => {
         bodyContent: bodyText,
         bodyContentType: 'text'
       })
-    } as any);
+    });
 
     assert.strictEqual(postStub.lastCall.args[0].data.body.content, bodyText);
     assert.strictEqual(postStub.lastCall.args[0].data.body.contentType, 'text');
@@ -149,7 +149,7 @@ describe(commands.TASK_ADD, () => {
         listId: 'AQMkADlhMTRkOGEzLWQ1M2QtNGVkNS04NjdmLWU0NzJhMjZmZWNmMwAuAAADKvwNgAMNPE_zFNRJXVrU1wEAhHKQZHItDEOVCn8U3xuA2AABmQeVPwAAAA==',
         importance: 'high'
       })
-    } as any);
+    });
 
     assert.strictEqual(postStub.lastCall.args[0].data.importance, 'high');
   });
@@ -162,7 +162,7 @@ describe(commands.TASK_ADD, () => {
         listId: 'AQMkADlhMTRkOGEzLWQ1M2QtNGVkNS04NjdmLWU0NzJhMjZmZWNmMwAuAAADKvwNgAMNPE_zFNRJXVrU1wEAhHKQZHItDEOVCn8U3xuA2AABmQeVPwAAAA==',
         dueDateTime: dateTime
       })
-    } as any);
+    });
 
     assert.deepStrictEqual(postStub.lastCall.args[0].data.dueDateTime, { dateTime: dateTime, timeZone: 'Etc/GMT' });
   });
@@ -175,7 +175,7 @@ describe(commands.TASK_ADD, () => {
         listId: 'AQMkADlhMTRkOGEzLWQ1M2QtNGVkNS04NjdmLWU0NzJhMjZmZWNmMwAuAAADKvwNgAMNPE_zFNRJXVrU1wEAhHKQZHItDEOVCn8U3xuA2AABmQeVPwAAAA==',
         reminderDateTime: dateTime
       })
-    } as any);
+    });
 
     assert.deepStrictEqual(postStub.lastCall.args[0].data.reminderDateTime, { dateTime: dateTime, timeZone: 'Etc/GMT' });
   });
@@ -187,7 +187,7 @@ describe(commands.TASK_ADD, () => {
         listId: 'AQMkADlhMTRkOGEzLWQ1M2QtNGVkNS04NjdmLWU0NzJhMjZmZWNmMwAuAAADKvwNgAMNPE_zFNRJXVrU1wEAhHKQZHItDEOVCn8U3xuA2AABmQeVPwAAAA==',
         categories: 'None,Preset24'
       })
-    } as any);
+    });
 
     assert.deepStrictEqual(postStub.lastCall.args[0].data.categories, ['None', 'Preset24']);
   });
@@ -201,7 +201,7 @@ describe(commands.TASK_ADD, () => {
         completedDateTime: dateTime,
         status: 'completed'
       })
-    } as any);
+    });
 
     assert.deepStrictEqual(postStub.lastCall.args[0].data.completedDateTime, { dateTime: dateTime, timeZone: 'Etc/GMT' });
   });
@@ -214,7 +214,7 @@ describe(commands.TASK_ADD, () => {
         listId: 'AQMkADlhMTRkOGEzLWQ1M2QtNGVkNS04NjdmLWU0NzJhMjZmZWNmMwAuAAADKvwNgAMNPE_zFNRJXVrU1wEAhHKQZHItDEOVCn8U3xuA2AABmQeVPwAAAA==',
         startDateTime: dateTime
       })
-    } as any);
+    });
 
     assert.deepStrictEqual(postStub.lastCall.args[0].data.startDateTime, { dateTime: dateTime, timeZone: 'Etc/GMT' });
   });
@@ -226,7 +226,7 @@ describe(commands.TASK_ADD, () => {
         listId: 'AQMkADlhMTRkOGEzLWQ1M2QtNGVkNS04NjdmLWU0NzJhMjZmZWNmMwAuAAADKvwNgAMNPE_zFNRJXVrU1wEAhHKQZHItDEOVCn8U3xuA2AABmQeVPwAAAA==',
         status: 'inProgress'
       })
-    } as any);
+    });
 
     assert.deepStrictEqual(postStub.lastCall.args[0].data.status, 'inProgress');
   });
@@ -250,35 +250,15 @@ describe(commands.TASK_ADD, () => {
         listName: 'Tasks List',
         debug: true
       })
-    } as any), new CommandError('The specified task list does not exist'));
+    }), new CommandError('The specified task list does not exist'));
   });
 
   it('handles error correctly', async () => {
     sinonUtil.restore(request.post);
     sinon.stub(request, 'post').rejects(new Error('An error has occurred'));
 
-    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ listName: "Tasks List", title: "New task" }) } as any), new CommandError('An error has occurred'));
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ listName: "Tasks List", title: "New task" }) }), new CommandError('An error has occurred'));
   });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   it('fails validation with unknown options', () => {
     const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', unknownOption: 'value' });
@@ -364,5 +344,4 @@ describe(commands.TASK_ADD, () => {
     const actual = commandOptionsSchema.safeParse({ title: 'New task', listId: 'AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAAAAAESAAA=', status: 'NOTSTARTED' });
     assert.strictEqual(actual.success, true);
   });
-
 });

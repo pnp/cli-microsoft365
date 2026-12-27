@@ -101,7 +101,7 @@ describe(commands.LIST_REMOVE, () => {
       options: commandOptionsSchema.parse({
         name: "FooList"
       })
-    } as any);
+    });
     assert.strictEqual(log.length, 0);
   });
 
@@ -138,7 +138,7 @@ describe(commands.LIST_REMOVE, () => {
         name: "FooList",
         force: true
       })
-    } as any);
+    });
     assert.strictEqual(log.length, 0);
   });
 
@@ -174,7 +174,7 @@ describe(commands.LIST_REMOVE, () => {
       options: commandOptionsSchema.parse({
         id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIiAAA="
       })
-    } as any);
+    });
     assert.strictEqual(log.length, 0);
   });
 
@@ -192,7 +192,7 @@ describe(commands.LIST_REMOVE, () => {
     sinon.stub(request, 'delete').callsFake(async () => {
       return;
     });
-    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ name: "FooList" }) } as any), new CommandError('The list FooList cannot be found'));
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ name: "FooList" }) }), new CommandError('The list FooList cannot be found'));
   });
 
   it('handles error correctly', async () => {
@@ -217,7 +217,7 @@ describe(commands.LIST_REMOVE, () => {
     });
     sinon.stub(request, 'delete').rejects(new Error('An error has occurred'));
 
-    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ name: "FooList" }) } as any), new CommandError('An error has occurred'));
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ name: "FooList" }) }), new CommandError('An error has occurred'));
   });
 
   it('prompts before removing the list when force option not passed', async () => {
@@ -255,15 +255,9 @@ describe(commands.LIST_REMOVE, () => {
       options: commandOptionsSchema.parse({
         name: "FooList"
       })
-    } as any);
+    });
     assert(confirmationStub.calledOnce);
   });
-
-
-
-
-
-
 
   it('fails validation with unknown options', () => {
     const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3', unknownOption: 'value' });
@@ -289,5 +283,4 @@ describe(commands.LIST_REMOVE, () => {
     const actual = commandOptionsSchema.safeParse({ name: 'Foo' });
     assert.strictEqual(actual.success, true);
   });
-
 });

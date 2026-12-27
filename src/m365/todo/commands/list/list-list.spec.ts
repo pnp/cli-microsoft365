@@ -143,7 +143,7 @@ describe(commands.LIST_LIST, () => {
 
   it('handles error correctly', async () => {
     sinon.stub(request, 'get').rejects(new Error('An error has occurred'));
-    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({}) } as any), new CommandError('An error has occurred'));
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({}) }), new CommandError('An error has occurred'));
   });
 
   it('fails validation with unknown options', () => {

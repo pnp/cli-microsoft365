@@ -95,7 +95,7 @@ describe(commands.LIST_SET, () => {
         id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIjAAA=",
         newName: "Bar"
       })
-    } as any);
+    });
     assert.strictEqual(log.length, 0);
   });
 
@@ -169,7 +169,7 @@ describe(commands.LIST_SET, () => {
         name: "InvalidFooList",
         newName: "foo"
       })
-    } as any), new CommandError('The list InvalidFooList cannot be found'));
+    }), new CommandError('The list InvalidFooList cannot be found'));
   });
 
   it('handles error correctly', async () => {
@@ -181,16 +181,8 @@ describe(commands.LIST_SET, () => {
       throw 'Invalid request';
     });
 
-    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIjAAA=", newName: "Foo" }) } as any), new CommandError('An error has occurred'));
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ id: "AAMkAGI3NDhlZmQzLWQxYjAtNGJjNy04NmYwLWQ0M2IzZTNlMDUwNAAuAAAAAACQ1l2jfH6VSZraktP8Z7auAQCbV93BagWITZhL3J6BMqhjAAD9pHIjAAA=", newName: "Foo" }) }), new CommandError('An error has occurred'));
   });
-
-
-
-
-
-
-
-
 
   it('fails validation with unknown options', () => {
     const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3', newName: 'Bar', unknownOption: 'value' });
@@ -221,5 +213,4 @@ describe(commands.LIST_SET, () => {
     const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3' });
     assert.strictEqual(actual.success, false);
   });
-
 });

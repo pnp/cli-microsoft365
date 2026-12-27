@@ -82,10 +82,6 @@ describe(commands.LIST_GET, () => {
     assert.notStrictEqual(command.description, null);
   });
 
-
-
-
-
   it('throws an error when no list found', async () => {
     sinon.stub(request, 'get').callsFake(async (opts) => {
       if ((opts.url === `https://graph.microsoft.com/v1.0/me/todo/lists?$filter=displayName eq '${formatting.encodeQueryParameter(validName)}'`)) {
@@ -145,7 +141,7 @@ describe(commands.LIST_GET, () => {
       throw { error: { message: 'An error has occurred' } };
     });
 
-    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ id: validId }) } as any), new CommandError('An error has occurred'));
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ id: validId }) }), new CommandError('An error has occurred'));
   });
 
   it('fails validation with unknown options', () => {
@@ -172,5 +168,4 @@ describe(commands.LIST_GET, () => {
     const actual = commandOptionsSchema.safeParse({ name: 'Foo' });
     assert.strictEqual(actual.success, true);
   });
-
 });

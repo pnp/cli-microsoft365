@@ -88,7 +88,7 @@ describe(commands.LIST_ADD, () => {
       options: commandOptionsSchema.parse({
         name: "FooList"
       })
-    } as any);
+    });
     assert.strictEqual(JSON.stringify(log[0]), JSON.stringify({
       "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#lists/$entity",
       "@odata.etag": "W/\"m1fdwWoFiE2YS9yegTKoYwAA/ZGlTQ==\"",
@@ -103,7 +103,7 @@ describe(commands.LIST_ADD, () => {
   it('handles error correctly', async () => {
     sinon.stub(request, 'post').rejects(new Error('An error has occurred'));
 
-    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ name: "FooList" }) } as any), new CommandError('An error has occurred'));
+    await assert.rejects(command.action(logger, { options: commandOptionsSchema.parse({ name: "FooList" }) }), new CommandError('An error has occurred'));
   });
 
   it('fails validation with unknown options', () => {
@@ -120,5 +120,4 @@ describe(commands.LIST_ADD, () => {
     const actual = commandOptionsSchema.safeParse({ name: 'FooList' });
     assert.strictEqual(actual.success, true);
   });
-
 });
