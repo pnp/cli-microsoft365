@@ -31,6 +31,28 @@ m365 teams message reply list [options]
 
 You can only retrieve replies to a message from a Microsoft Teams team if you are a member of that team.
 
+## Permissions
+
+<Tabs>
+
+<TabItem value="Delegated">
+
+| Resource | Permissions |
+| ----------------- | ------------------------------------------------------- |
+| Microsoft Graph | `ChannelMessage.Read.All` |
+
+</TabItem>
+
+<TabItem value="Application">
+
+| Resource | Permissions |
+| ----------------- | ------------------------------------------------------- |
+| Microsoft Graph | `ChannelMessage.Read.Group` |
+
+</TabItem>
+
+</Tabs>
+
 ## Examples
 
 Retrieve the replies from a specified message from a channel of the Microsoft Teams team.
