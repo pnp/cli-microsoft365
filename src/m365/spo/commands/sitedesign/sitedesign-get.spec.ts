@@ -446,4 +446,113 @@ describe(commands.SITEDESIGN_GET, () => {
     const actual = refined.safeParse({ id: '2c1ba4c4-cd9b-4417-832f-92a34bc34b2a', title: 'Contoso' });
     assert.strictEqual(actual.success, false);
   });
+
+  it('gets information about the specified built-in site design by id', async () => {
+    sinon.stub(request, 'post').callsFake(async (opts) => {
+      if ((opts.url as string).indexOf(`/_api/Microsoft.Sharepoint.Utilities.WebTemplateExtensions.SiteScriptUtility.GetSiteDesigns`) > -1 &&
+        JSON.stringify(opts.data) === JSON.stringify({ store: 1 })) {
+        return {
+          value: [
+            {
+              "Title": "Event",
+              "Id": "3d5ef50b-88a0-42a7-9fb2-8036009f6f42"
+            },
+            {
+              "Title": "Department",
+              "Id": "73495f08-0140-499b-8927-dd26a546f26a"
+            }
+          ]
+        };
+      }
+
+      throw 'Invalid request';
+    });
+
+    await command.action(logger, { options: commandOptionsSchema.parse({ id: '3D5EF50B-88A0-42A7-9FB2-8036009F6F42', builtIn: true }) });
+    assert(loggerLogSpy.calledWith({
+      "Title": "Event",
+      "Id": "3d5ef50b-88a0-42a7-9fb2-8036009f6f42",
+      "Template": "Event"
+    }));
+  });
+
+  it('gets information about the specified built-in site design by title', async () => {
+    sinon.stub(request, 'post').callsFake(async (opts) => {
+      if ((opts.url as string).indexOf(`/_api/Microsoft.Sharepoint.Utilities.WebTemplateExtensions.SiteScriptUtility.GetSiteDesigns`) > -1 &&
+        JSON.stringify(opts.data) === JSON.stringify({ store: 1 })) {
+        return {
+          value: [
+            {
+              "Title": "Event",
+              "Id": "3d5ef50b-88a0-42a7-9fb2-8036009f6f42"
+            }
+          ]
+        };
+      }
+
+      throw 'Invalid request';
+    });
+
+    await command.action(logger, { options: commandOptionsSchema.parse({ title: 'Event', builtIn: true }) });
+    assert(loggerLogSpy.calledWith({
+      "Title": "Event",
+      "Id": "3d5ef50b-88a0-42a7-9fb2-8036009f6f42",
+      "Template": "Event"
+    }));
+  });
+
+  it('handles selecting single result when multiple built-in site designs with the specified title are found', async () => {
+    sinon.stub(request, 'post').callsFake(async (opts) => {
+      if ((opts.url as string).indexOf(`/_api/Microsoft.Sharepoint.Utilities.WebTemplateExtensions.SiteScriptUtility.GetSiteDesigns`) > -1 &&
+        JSON.stringify(opts.data) === JSON.stringify({ store: 1 })) {
+        return {
+          value: [
+            {
+              "Title": "Event",
+              "Id": "3d5ef50b-88a0-42a7-9fb2-8036009f6f42"
+            },
+            {
+              "Title": "Event",
+              "Id": "73495f08-0140-499b-8927-dd26a546f26a"
+            }
+          ]
+        };
+      }
+
+      throw 'Invalid request';
+    });
+
+    sinon.stub(cli, 'handleMultipleResultsFound').resolves({
+      "Title": "Event",
+      "Id": "3d5ef50b-88a0-42a7-9fb2-8036009f6f42"
+    });
+
+    await command.action(logger, { options: commandOptionsSchema.parse({ title: 'Event', builtIn: true }) });
+    assert(loggerLogSpy.calledWith({
+      "Title": "Event",
+      "Id": "3d5ef50b-88a0-42a7-9fb2-8036009f6f42",
+      "Template": "Event"
+    }));
+  });
+
+  it('fails to get built-in site design when it does not exist', async () => {
+    sinon.stub(request, 'post').callsFake(async (opts) => {
+      if ((opts.url as string).indexOf(`/_api/Microsoft.Sharepoint.Utilities.WebTemplateExtensions.SiteScriptUtility.GetSiteDesigns`) > -1) {
+        return { value: [] };
+      }
+      throw 'Invalid request';
+    });
+
+    await assert.rejects(command.action(logger, {
+      options: commandOptionsSchema.parse({
+        title: 'Non-existing built-in design',
+        builtIn: true
+      })
+    }), new CommandError('The specified site design does not exist'));
+  });
+
+  it('passes validation when builtIn is specified with title', () => {
+    const actual = commandOptionsSchema.safeParse({ title: 'Event', builtIn: true });
+    assert.strictEqual(actual.success, true);
+  });
 });

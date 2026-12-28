@@ -9,11 +9,13 @@ import { validation } from '../../../../utils/validation.js';
 import SpoCommand from '../../../base/SpoCommand.js';
 import commands from '../../commands.js';
 import { SiteDesign } from './SiteDesign.js';
+import { getBuiltInSiteDesignTemplateName } from './BuiltInSiteDesigns.js';
 
 export const options = z.strictObject({
   ...globalOptionsZod.shape,
   id: z.string().refine(val => validation.isValidGuid(val), { message: 'The value must be a valid GUID.' }).optional().alias('i'),
-  title: z.string().optional()
+  title: z.string().optional(),
+  builtIn: z.boolean().optional().alias('b')
 });
 
 declare type Options = z.infer<typeof options>;
@@ -76,9 +78,48 @@ class SpoSiteDesignGetCommand extends SpoCommand {
     return matchingSiteDesigns[0].Id;
   }
 
+  private async getBuiltInSiteDesign(args: CommandArgs, spoUrl: string): Promise<SiteDesign> {
+    const requestOptions: CliRequestOptions = {
+      url: `${spoUrl}/_api/Microsoft.Sharepoint.Utilities.WebTemplateExtensions.SiteScriptUtility.GetSiteDesigns`,
+      headers: {
+        'content-type': 'application/json;charset=utf-8',
+        accept: 'application/json;odata=nometadata'
+      },
+      data: { store: 1 },
+      responseType: 'json'
+    };
+
+    const response: { value: SiteDesign[] } = await request.post<{ value: SiteDesign[] }>(requestOptions);
+
+    const matchingSiteDesigns: SiteDesign[] = args.options.id
+      ? response.value.filter(x => x.Id.toLowerCase() === (args.options.id as string).toLowerCase())
+      : response.value.filter(x => x.Title === args.options.title);
+
+    if (matchingSiteDesigns.length === 0) {
+      throw `The specified site design does not exist`;
+    }
+
+    if (matchingSiteDesigns.length > 1) {
+      const resultAsKeyValuePair = formatting.convertArrayToHashTable('Id', matchingSiteDesigns);
+      return cli.handleMultipleResultsFound<SiteDesign>(`Multiple site designs with title '${args.options.title}' found.`, resultAsKeyValuePair);
+    }
+
+    return matchingSiteDesigns[0];
+  }
+
   public async commandAction(logger: Logger, args: CommandArgs): Promise<void> {
     try {
       const spoUrl: string = await spo.getSpoUrl(logger, this.debug);
+
+      if (args.options.builtIn) {
+        const siteDesign: SiteDesign = await this.getBuiltInSiteDesign(args, spoUrl);
+        await logger.log({
+          ...siteDesign,
+          Template: getBuiltInSiteDesignTemplateName(siteDesign.Id)
+        });
+        return;
+      }
+
       const siteDesignId: string = await this.getSiteDesignId(args, spoUrl);
       const requestOptions: any = {
         url: `${spoUrl}/_api/Microsoft.Sharepoint.Utilities.WebTemplateExtensions.SiteScriptUtility.GetSiteDesignMetadata`,
