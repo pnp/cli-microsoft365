@@ -357,6 +357,7 @@ spe containertype add|Creates a new container type
 spe containertype get|Gets a container type
 spe containertype list|Lists all container types
 spe containertype remove|Removes a specific container type
+spe containertype set|Updates a SharePoint Embedded container type
 spfx doctor|Verifies environment configuration for using the specific version of the SharePoint Framework
 spfx package generate|Generates SharePoint Framework solution package with a no-framework web part rendering the specified HTML snippet
 spfx project azuredevops pipeline add|Adds a Azure DevOps Pipeline for a SharePoint Framework project.
