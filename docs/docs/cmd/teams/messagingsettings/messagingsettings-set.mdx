@@ -1,3 +1,5 @@
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import Global from '../../_global.mdx';
 
 # teams messagingsettings set
@@ -33,6 +35,28 @@ m365 teams messagingsettings set [options]
 ```
 
 <Global />
+
+## Permissions
+
+<Tabs>
+
+<TabItem value="Delegated">
+
+| Resource | Permissions |
+| ----------------- | ------------------------------------------------------- |
+| Microsoft Graph | `TeamSettings.ReadWrite.All` |
+
+</TabItem>
+
+<TabItem value="Application">
+
+| Resource | Permissions |
+| ----------------- | ------------------------------------------------------- |
+| Microsoft Graph | `TeamSettings.ReadWrite.Group` |
+
+</TabItem>
+
+</Tabs>
 
 ## Examples
 
