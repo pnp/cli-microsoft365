@@ -36,6 +36,27 @@ m365 spo user ensure [options]
 
 <Global />
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions                              |
+  |-----------------|------------------------------------------|
+  | Microsoft Graph | User.ReadBasic.All, GroupMember.Read.All |
+  | SharePoint      | AllSites.Write                           |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                         |
+  |-----------------|-------------------------------------|
+  | Microsoft Graph | User.Read.All, GroupMember.Read.All |
+  | SharePoint      | Sites.ReadWrite.All                 |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Ensure a user by its Entra Id.

@@ -39,6 +39,27 @@ m365 spo user get [options]
 
 <Global />
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions          |
+  |-----------------|----------------------|
+  | Microsoft Graph | GroupMember.Read.All |
+  | SharePoint      | AllSites.Read        |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions          |
+  |-----------------|----------------------|
+  | Microsoft Graph | GroupMember.Read.All |
+  | SharePoint      | Sites.Read.All       |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Get user by email for a web.
