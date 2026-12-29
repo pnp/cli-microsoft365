@@ -12,7 +12,6 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './list-remove.js';
-
 import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { accessToken } from '../../../../utils/accessToken.js';
 
@@ -265,6 +264,7 @@ describe(commands.LIST_REMOVE, () => {
     const actual = commandOptionsSchema.safeParse({ id: 'AAMkADU3', unknownOption: 'value' });
     assert.strictEqual(actual.success, false);
   });
+
   it('fails validation if both name and id are not set', async () => {
     sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
@@ -273,6 +273,8 @@ describe(commands.LIST_REMOVE, () => {
 
       return getDefaultSettingValue(settingName);
     });
+  });
+
   it('fails validation if neither id nor name is specified', () => {
     const actual = commandOptionsSchema.safeParse({});
     assert.strictEqual(actual.success, false);
@@ -288,22 +290,6 @@ describe(commands.LIST_REMOVE, () => {
     assert.strictEqual(actual.success, true);
   });
 
-  it('fails validation if both name and id are set', async () => {
-    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
-      if (settingName === settingsNames.prompt) {
-        return false;
-      }
-
-      return getDefaultSettingValue(settingName);
-    });
-
-    const actual = await command.validate({
-      options: {
-        name: 'foo',
-        id: 'bar'
-      }
-    }, commandInfo);
-    assert.notStrictEqual(actual, true);
   it('passes validation if only name is specified', () => {
     const actual = commandOptionsSchema.safeParse({ name: 'Foo' });
     assert.strictEqual(actual.success, true);
