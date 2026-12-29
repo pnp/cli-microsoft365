@@ -66,8 +66,9 @@ export const accessToken = {
     try {
       const token: any = JSON.parse(tokenString);
       // if authenticated using certificate, there is no upn so use
-      // app display name instead
-      userName = token.upn || token.app_displayname;
+      // app display name instead. Delegated tokens for custom APIs can
+      // omit upn too, but they carry preferred_username
+      userName = token.upn || token.preferred_username || token.app_displayname;
     }
     catch {
       // Do nothing
