@@ -49,6 +49,8 @@ You can only retrieve replies to a message from a Microsoft Teams team if you ar
 | ----------------- | ------------------------------------------------------- |
 | Microsoft Graph | `ChannelMessage.Read.Group` |
 
+The `ChannelMessage.Read.Group` application permission uses [resource-specific consent](https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/rsc/resource-specific-consent). Declare it in a Teams app manifest and obtain consent when installing the app in the target team, rather than through the Entra app registration API-permissions workflow.
+
 </TabItem>
 
 </Tabs>
