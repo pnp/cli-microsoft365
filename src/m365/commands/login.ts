@@ -213,8 +213,11 @@ class LoginCommand extends Command {
     if (options.certificateBase64Encoded) {
       return options.certificateBase64Encoded;
     }
-    return cli.getConfig().get(settingsNames.clientCertificateFile) ||
-      cli.getConfig().get(settingsNames.clientCertificateBase64Encoded);
+    const configuredCertificateFile = cli.getConfig().get(settingsNames.clientCertificateFile) as string | undefined;
+    if (configuredCertificateFile) {
+      return fs.readFileSync(configuredCertificateFile).toString('base64');
+    }
+    return cli.getConfig().get(settingsNames.clientCertificateBase64Encoded);
   };
 
   private async login(logger: Logger, args: CommandArgs): Promise<void> {
