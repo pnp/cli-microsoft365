@@ -66,6 +66,27 @@ describe('utils/accessToken', () => {
     assert.strictEqual(actual, 'CLI for Microsoft 365 Contoso');
   });
 
+  it('shows preferred_username when the access token has no upn', () => {
+    const jwt = JSON.stringify({
+      'preferred_username': 'john.doe@contoso.com'
+    });
+    const jwt64 = Buffer.from(jwt).toString('base64');
+    const token = `abc.${jwt64}.def`;
+    const actual = accessToken.getUserNameFromAccessToken(token);
+    assert.strictEqual(actual, 'john.doe@contoso.com');
+  });
+
+  it('prefers upn over preferred_username', () => {
+    const jwt = JSON.stringify({
+      upn: 'john.doe@contoso.com',
+      'preferred_username': 'other@contoso.com'
+    });
+    const jwt64 = Buffer.from(jwt).toString('base64');
+    const token = `abc.${jwt64}.def`;
+    const actual = accessToken.getUserNameFromAccessToken(token);
+    assert.strictEqual(actual, 'john.doe@contoso.com');
+  });
+
   it('returns empty user name when access token is undefined', () => {
     const actual = accessToken.getUserNameFromAccessToken(undefined as any);
     assert.strictEqual(actual, '');
