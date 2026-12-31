@@ -42,7 +42,7 @@ class AppOpenCommand extends AppCommand {
     const previewPrefix = args.options.preview === true ? "preview." : "";
     const url = `https://${previewPrefix}portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/Overview/appId/${this.appId}/isMSAApp/`;
 
-    if (cli.getSettingWithDefaultValue<boolean>(settingsNames.autoOpenLinksInBrowser, false) === false) {
+    if (cli.getSetting<boolean>(settingsNames.autoOpenLinksInBrowser) === false) {
       await logger.log(`Use a web browser to open the page ${url}`);
       return;
     }

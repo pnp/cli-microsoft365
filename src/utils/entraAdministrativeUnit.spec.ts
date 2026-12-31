@@ -5,7 +5,7 @@ import { cli } from '../cli/cli.js';
 import request from '../request.js';
 import { sinonUtil } from './sinonUtil.js';
 import { formatting } from './formatting.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 
 describe('utils/entraAdministrativeUnit', () => {
@@ -18,7 +18,7 @@ describe('utils/entraAdministrativeUnit', () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -97,12 +97,12 @@ describe('utils/entraAdministrativeUnit', () => {
   });
 
   it('throws error message when multiple administrative units were found using getAdministrativeUnitByDisplayName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

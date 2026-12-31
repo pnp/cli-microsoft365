@@ -11,7 +11,7 @@ import { spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command from './site-remove.js';
 import { odata } from '../../../../utils/odata.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { CommandInfo } from '../../../../cli/CommandInfo.js';
 import { formatting } from '../../../../utils/formatting.js';
 import request from '../../../../request.js';
@@ -63,12 +63,12 @@ describe(commands.SITE_REMOVE, () => {
       }
     };
 
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(cli, 'promptForConfirmation').callsFake(async () => {
@@ -82,7 +82,7 @@ describe(commands.SITE_REMOVE, () => {
   afterEach(() => {
     sinonUtil.restore([
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       odata.getAllItems,
       request.delete,
       request.post,

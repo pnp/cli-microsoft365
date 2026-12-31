@@ -52,7 +52,7 @@ describe(commands.TASK_LIST, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

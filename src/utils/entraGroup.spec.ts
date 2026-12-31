@@ -6,7 +6,7 @@ import { formatting } from './formatting.js';
 import { sinonUtil } from "./sinonUtil.js";
 import { Logger } from '../cli/Logger.js';
 import { cli } from '../cli/cli.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 const validGroupName = 'Group name';
 const validGroupId = '00000000-0000-0000-0000-000000000000';
@@ -41,7 +41,7 @@ describe('utils/entraGroup', () => {
       request.get,
       request.patch,
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -85,12 +85,12 @@ describe('utils/entraGroup', () => {
   });
 
   it('throws error message when multiple groups were found using getGroupByDisplayName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {
@@ -139,12 +139,12 @@ describe('utils/entraGroup', () => {
   });
 
   it('throws error message when multiple groups were found using getGroupIdByDisplayName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {
@@ -213,12 +213,12 @@ describe('utils/entraGroup', () => {
   });
 
   it('throws error message when multiple groups were found using getGroupIdByMailNickname', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

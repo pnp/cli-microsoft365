@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import spoListItemListCommand from '../listitem/listitem-list.js';
 import command, { options } from './hubsite-get.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.HUBSITE_GET, () => {
   const validId = '9ff01368-1183-4cbb-82f2-92e7e9a3f4ce';
@@ -42,12 +42,12 @@ describe(commands.HUBSITE_GET, () => {
     auth.connection.spoUrl = 'https://contoso.sharepoint.com';
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === 'prompt') {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
   });
 
@@ -71,7 +71,7 @@ describe(commands.HUBSITE_GET, () => {
     sinonUtil.restore([
       request.get,
       cli.executeCommandWithOutput,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -143,12 +143,12 @@ describe(commands.HUBSITE_GET, () => {
   });
 
   it('fails when multiple hubsites found with same title', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async (opts) => {
@@ -177,12 +177,12 @@ describe(commands.HUBSITE_GET, () => {
   });
 
   it('fails when multiple hubsites found with same url', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async (opts) => {

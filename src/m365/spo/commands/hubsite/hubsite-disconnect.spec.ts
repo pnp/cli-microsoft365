@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import { spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command, { options } from './hubsite-disconnect.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.HUBSITE_DISCONNECT, () => {
   const spoAdminUrl = 'https://contoso-admin.sharepoint.com';
@@ -65,12 +65,12 @@ describe(commands.HUBSITE_DISCONNECT, () => {
 
       throw 'Invalid requet URL: ' + opts.url;
     });
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === 'prompt') {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
   });
 
@@ -98,7 +98,7 @@ describe(commands.HUBSITE_DISCONNECT, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.promptForConfirmation,
       cli.handleMultipleResultsFound
     ]);
@@ -265,12 +265,12 @@ describe(commands.HUBSITE_DISCONNECT, () => {
   });
 
   it('throws an error when multiple hub sites with the same title were retrieved', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const response = {

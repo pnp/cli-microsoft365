@@ -5,7 +5,7 @@ import request from '../request.js';
 import { sinonUtil } from './sinonUtil.js';
 import { roleDefinition } from './roleDefinition.js';
 import { formatting } from './formatting.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 describe('utils/roleDefinition', () => {
   const id = '729827e3-9c14-49f7-bb1b-9608f156bbb8';
@@ -110,7 +110,7 @@ describe('utils/roleDefinition', () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -242,12 +242,12 @@ describe('utils/roleDefinition', () => {
   });
 
   it('throws error message when multiple role definition were found using getDirectoryRoleDefinitionByDisplayName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {
@@ -417,12 +417,12 @@ describe('utils/roleDefinition', () => {
   });
 
   it('throws error message when multiple role definition were found using getExchangeRoleDefinitionByDisplayName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

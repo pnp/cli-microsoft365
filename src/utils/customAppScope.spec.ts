@@ -5,7 +5,7 @@ import request from '../request.js';
 import { sinonUtil } from './sinonUtil.js';
 import { customAppScope } from './customAppScope.js';
 import { formatting } from './formatting.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 describe('utils/customAppScope', () => {
   const displayName = 'Users from Marketing Department';
@@ -36,7 +36,7 @@ describe('utils/customAppScope', () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -128,12 +128,12 @@ describe('utils/customAppScope', () => {
   });
 
   it('throws error message when multiple custom application scopes were found using getCustomAppScopeByDisplayName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

@@ -3,6 +3,7 @@ import sinon from 'sinon';
 import auth from '../../../../Auth.js';
 import { CommandError } from '../../../../Command.js';
 import { cli } from '../../../../cli/cli.js';
+import { getDefaultSettingValue } from '../../../../settingsNames.js';
 import { CommandInfo } from '../../../../cli/CommandInfo.js';
 import { Logger } from '../../../../cli/Logger.js';
 import request from '../../../../request.js';
@@ -94,13 +95,13 @@ describe(commands.APP_PERMISSION_REMOVE, () => {
     promptIssued = false;
 
     sinon.stub(accessToken, 'getTenantIdFromAccessToken').returns(tenantId);
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((_, defaultValue) => defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => getDefaultSettingValue(settingName));
   });
 
   afterEach(() => {
     sinonUtil.restore([
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.promptForConfirmation,
       entraUser.getUserIdByUpn,
       entraGroup.getGroupByDisplayName,

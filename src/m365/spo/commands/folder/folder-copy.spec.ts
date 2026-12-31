@@ -12,7 +12,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './folder-copy.js';
 import { CreateFolderCopyJobsNameConflictBehavior, spo } from '../../../../utils/spo.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { CommandError } from '../../../../Command.js';
 
 const sourceWebUrl = 'https://contoso.sharepoint.com/sites/Sales';
@@ -85,7 +85,7 @@ describe(commands.FOLDER_COPY, () => {
     auth.connection.active = true;
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => settingName === settingsNames.prompt ? false : defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => settingName === settingsNames.prompt ? false : getDefaultSettingValue(settingName));
     spoUtilCreateCopyJobStub = sinon.stub(spo, 'createFolderCopyJob').resolves(copyJobInfo);
     spoUtilGetCopyJobResultStub = sinon.stub(spo, 'getCopyJobResult').resolves(copyJobResult);
   });

@@ -12,7 +12,7 @@ import { session } from '../../../../utils/session.js';
 import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import commands from '../../commands.js';
 import command, { options } from './chat-message-list.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.CHAT_MESSAGE_LIST, () => {
 
@@ -147,7 +147,7 @@ describe(commands.CHAT_MESSAGE_LIST, () => {
 
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => settingName === settingsNames.prompt ? false : defaultValue);
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => settingName === settingsNames.prompt ? false : getDefaultSettingValue(settingName));
   });
 
   beforeEach(() => {
@@ -170,7 +170,7 @@ describe(commands.CHAT_MESSAGE_LIST, () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

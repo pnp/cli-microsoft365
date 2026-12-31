@@ -15,7 +15,7 @@ import { IdentityResponse, spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command, { options } from './propertybag-set.js';
 import { SpoPropertyBagBaseCommand } from './propertybag-base.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.PROPERTYBAG_SET, () => {
   let log: string[];
@@ -145,7 +145,7 @@ describe(commands.PROPERTYBAG_SET, () => {
     sinonUtil.restore([
       request.post,
       (command as any).setProperty,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       spo.getEffectiveBasePermissions
     ]);
   });
@@ -331,12 +331,12 @@ describe(commands.PROPERTYBAG_SET, () => {
   });
 
   it('fails validation if value is not set', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ webUrl: 'https://contoso.sharepoint.com', key: 'key1' });
@@ -344,12 +344,12 @@ describe(commands.PROPERTYBAG_SET, () => {
   });
 
   it('fails validation if the key option is not set', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({ webUrl: 'https://contoso.sharepoint.com' });

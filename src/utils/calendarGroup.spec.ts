@@ -5,7 +5,7 @@ import request from '../request.js';
 import { sinonUtil } from './sinonUtil.js';
 import { calendarGroup } from './calendarGroup.js';
 import { formatting } from './formatting.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 
 describe('utils/calendarGroup', () => {
   const userId = '729827e3-9c14-49f7-bb1b-9608f156bbb8';
@@ -31,7 +31,7 @@ describe('utils/calendarGroup', () => {
   afterEach(() => {
     sinonUtil.restore([
       request.get,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.handleMultipleResultsFound
     ]);
   });
@@ -104,12 +104,12 @@ describe('utils/calendarGroup', () => {
   });
 
   it('throws error message when multiple calendar groups were found using getUserCalendarGroupByName', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     sinon.stub(request, 'get').callsFake(async opts => {

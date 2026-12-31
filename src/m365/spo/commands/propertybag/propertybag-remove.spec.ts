@@ -14,7 +14,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import { IdentityResponse, spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command, { options } from './propertybag-remove.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.PROPERTYBAG_REMOVE, () => {
   let log: string[];
@@ -134,7 +134,7 @@ describe(commands.PROPERTYBAG_REMOVE, () => {
       (command as any).removePropertyWithIdentityResp,
       (command as any).removeProperty,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -448,12 +448,12 @@ describe(commands.PROPERTYBAG_REMOVE, () => {
   });
 
   it('fails validation if the key option is not specified', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({

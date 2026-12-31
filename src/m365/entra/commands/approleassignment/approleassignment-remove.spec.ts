@@ -75,7 +75,7 @@ describe(commands.APPROLEASSIGNMENT_REMOVE, () => {
       request.get,
       request.delete,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

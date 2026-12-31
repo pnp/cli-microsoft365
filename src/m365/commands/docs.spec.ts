@@ -16,7 +16,7 @@ describe(commands.DOCS, () => {
   let log: any[];
   let logger: Logger;
   let loggerLogSpy: sinon.SinonSpy;
-  let getSettingWithDefaultValueStub: sinon.SinonStub;
+  let getSettingStub: sinon.SinonStub;
   let commandInfo: CommandInfo;
   let commandOptionsSchema: typeof options;
 
@@ -42,13 +42,13 @@ describe(commands.DOCS, () => {
       }
     };
     loggerLogSpy = sinon.spy(logger, 'log');
-    getSettingWithDefaultValueStub = sinon.stub(cli, 'getSettingWithDefaultValue').returns(false);
+    getSettingStub = sinon.stub(cli, 'getSetting').returns(false);
   });
 
   afterEach(() => {
     sinonUtil.restore([
       loggerLogSpy,
-      getSettingWithDefaultValueStub
+      getSettingStub
     ]);
   });
 
@@ -80,8 +80,8 @@ describe(commands.DOCS, () => {
   });
 
   it('should open the CLI for Microsoft 365 docs webpage URL using "open" if autoOpenLinksInBrowser is true', async () => {
-    getSettingWithDefaultValueStub.restore();
-    getSettingWithDefaultValueStub = sinon.stub(cli, 'getSettingWithDefaultValue').returns(true);
+    getSettingStub.restore();
+    getSettingStub = sinon.stub(cli, 'getSetting').returns(true);
 
     const openStub = sinon.stub(browserUtil, 'open').callsFake(async (url) => {
       if (url === 'https://pnp.github.io/cli-microsoft365/') {

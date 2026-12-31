@@ -72,7 +72,7 @@ describe(commands.FOLDER_RETENTIONLABEL_REMOVE, () => {
       request.post,
       cli.promptForConfirmation,
       cli.executeCommandWithOutput,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

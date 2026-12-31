@@ -71,7 +71,7 @@ describe(commands.FILE_CHECKIN, () => {
     sinonUtil.restore([
       request.post,
       request.get,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

@@ -175,7 +175,7 @@ export default abstract class Command {
   }
 
   private async validateRequiredOptions(args: CommandArgs, command: CommandInfo): Promise<string | boolean> {
-    const shouldPrompt = cli.getSettingWithDefaultValue<boolean>(settingsNames.prompt, true);
+    const shouldPrompt = cli.getSetting<boolean>(settingsNames.prompt);
 
     let prompted: boolean = false;
     for (let i = 0; i < command.options.length; i++) {
@@ -214,7 +214,7 @@ export default abstract class Command {
       return true;
     }
 
-    const shouldPrompt = cli.getSettingWithDefaultValue<boolean>(settingsNames.prompt, true);
+    const shouldPrompt = cli.getSetting<boolean>(settingsNames.prompt);
     const argsOptions: string[] = Object.keys(args.options);
 
     for (const optionSet of optionsSets.sort(opt => opt.runsWhen ? 0 : 1)) {
@@ -679,12 +679,12 @@ export default abstract class Command {
 
     // https://csv.js.org/stringify/options/
     return stringify(logStatement, {
-      header: cli.getSettingWithDefaultValue<boolean>(settingsNames.csvHeader, true),
-      escape: cli.getSettingWithDefaultValue(settingsNames.csvEscape, '"'),
-      quote: cli.getConfig().get(settingsNames.csvQuote),
-      quoted: cli.getSettingWithDefaultValue<boolean>(settingsNames.csvQuoted, false),
+      header: cli.getSetting<boolean>(settingsNames.csvHeader),
+      escape: cli.getSetting(settingsNames.csvEscape),
+      quote: cli.getSetting(settingsNames.csvQuote),
+      quoted: cli.getSetting<boolean>(settingsNames.csvQuoted),
       // eslint-disable-next-line camelcase
-      quoted_empty: cli.getSettingWithDefaultValue<boolean>(settingsNames.csvQuotedEmpty, false),
+      quoted_empty: cli.getSetting<boolean>(settingsNames.csvQuotedEmpty),
       cast: {
         boolean: (value: boolean) => value ? '1' : '0'
       }

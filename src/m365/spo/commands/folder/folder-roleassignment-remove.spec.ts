@@ -146,9 +146,9 @@ describe(commands.FOLDER_ROLEASSIGNMENT_REMOVE, () => {
       request.post,
       spo.getUserByEmail,
       spo.getGroupByName,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       cli.promptForConfirmation,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       entraGroup.getGroupById,
       entraGroup.getGroupByDisplayName,
       spo.ensureEntraGroup

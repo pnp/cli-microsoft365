@@ -51,7 +51,7 @@ describe(commands.TASK_REMOVE, () => {
     sinonUtil.restore([
       request.get,
       request.delete,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 

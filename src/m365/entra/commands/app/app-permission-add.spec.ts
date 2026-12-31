@@ -4,6 +4,7 @@ import sinon from 'sinon';
 import auth from '../../../../Auth.js';
 import { CommandError } from '../../../../Command.js';
 import { cli } from '../../../../cli/cli.js';
+import { getDefaultSettingValue } from '../../../../settingsNames.js';
 import { CommandInfo } from '../../../../cli/CommandInfo.js';
 import { Logger } from '../../../../cli/Logger.js';
 import request from '../../../../request.js';
@@ -39,12 +40,12 @@ describe(commands.APP_PERMISSION_ADD, () => {
     auth.connection.active = true;
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === 'prompt') {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
   });
 
@@ -69,7 +70,7 @@ describe(commands.APP_PERMISSION_ADD, () => {
       request.patch,
       request.post,
       odata.getAllItems,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       entraApp.getAppRegistrationByAppId,
       entraApp.getAppRegistrationByAppName,
       entraApp.getAppRegistrationByObjectId

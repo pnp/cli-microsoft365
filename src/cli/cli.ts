@@ -11,7 +11,7 @@ import GlobalOptions from '../GlobalOptions.js';
 import config from '../config.js';
 import { M365RcJson } from '../m365/base/M365RcJson.js';
 import request from '../request.js';
-import { settingsNames } from '../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../settingsNames.js';
 import { telemetry } from '../telemetry.js';
 import { app } from '../utils/app.js';
 import { browserUtil } from '../utils/browserUtil.js';
@@ -47,8 +47,6 @@ let commandToExecute: CommandInfo | undefined;
 let currentCommandName: string | undefined;
 // eslint-disable-next-line no-unassigned-vars
 let optionsFromArgs: { options: yargs.Arguments } | undefined;
-const defaultHelpMode = 'options';
-const defaultHelpTarget = 'console';
 const helpModes: string[] = ['options', 'examples', 'remarks', 'permissions', 'response', 'full'];
 const helpTargets: string[] = ['console', 'web'];
 const yargsConfiguration: Partial<yargs.Configuration> = {
@@ -87,10 +85,10 @@ function getConfig(): Configstore {
   return _config;
 }
 
-function getSettingWithDefaultValue<TValue>(settingName: string, defaultValue: TValue): TValue {
+function getSetting<TValue>(settingName: string): TValue {
   const configuredValue: TValue | undefined = cli.getConfig().get(settingName);
   if (typeof configuredValue === 'undefined') {
-    return defaultValue;
+    return getDefaultSettingValue<TValue>(settingName);
   }
   else {
     return configuredValue;
@@ -98,11 +96,11 @@ function getSettingWithDefaultValue<TValue>(settingName: string, defaultValue: T
 }
 
 function getClientId(): string | undefined {
-  return cli.getSettingWithDefaultValue(settingsNames.clientId, process.env.CLIMICROSOFT365_ENTRAAPPID);
+  return cli.getSetting<string | undefined>(settingsNames.clientId);
 }
 
 function getTenant(): string {
-  return cli.getSettingWithDefaultValue(settingsNames.tenantId, process.env.CLIMICROSOFT365_TENANT || 'common');
+  return cli.getSetting<string>(settingsNames.tenantId);
 }
 
 async function execute(rawArgs: string[]): Promise<void> {
@@ -192,7 +190,7 @@ async function execute(rawArgs: string[]): Promise<void> {
 
   // if output not specified, set the configured output value (if any)
   if (cli.optionsFromArgs.options.output === undefined) {
-    cli.optionsFromArgs.options.output = cli.getSettingWithDefaultValue<string | undefined>(settingsNames.output, 'json');
+    cli.optionsFromArgs.options.output = cli.getSetting<string>(settingsNames.output);
   }
 
   let finalArgs: any = cli.optionsFromArgs.options;
@@ -208,7 +206,7 @@ async function execute(rawArgs: string[]): Promise<void> {
         break;
       }
       else {
-        const shouldPrompt = cli.getSettingWithDefaultValue<boolean>(settingsNames.prompt, true);
+        const shouldPrompt = cli.getSetting<boolean>(settingsNames.prompt);
 
         if (!shouldPrompt) {
           const errorMessage = result.error.issues
@@ -785,7 +783,7 @@ async function printHelp(helpMode: string, exitCode: number = 0): Promise<void> 
 
   if (cli.commandToExecute) {
     properties.command = cli.commandToExecute.name;
-    const helpTarget = getSettingWithDefaultValue<string>(settingsNames.helpTarget, defaultHelpTarget);
+    const helpTarget = getSetting<string>(settingsNames.helpTarget);
 
     if (helpTarget === 'web') {
       await openHelpInBrowser();
@@ -837,7 +835,7 @@ async function getHelpMode(options: any): Promise<string> {
   const { h, help } = options;
 
   if (!h && !help) {
-    return cli.getSettingWithDefaultValue<string>(settingsNames.helpMode, defaultHelpMode);
+    return cli.getSetting<string>(settingsNames.helpMode);
   }
 
   // user passed -h or --help, let's see if they passed a specific mode
@@ -846,7 +844,7 @@ async function getHelpMode(options: any): Promise<string> {
 
   if (typeof helpMode === 'boolean' || typeof helpMode !== 'string') {
     // requested default mode or passed a number, let's use default
-    return cli.getSettingWithDefaultValue<string>(settingsNames.helpMode, defaultHelpMode);
+    return cli.getSetting<string>(settingsNames.helpMode);
   }
   else {
     const lowerCaseHelpMode = helpMode.toLowerCase();
@@ -1012,7 +1010,7 @@ async function closeWithError(error: any, args: CommandArgs, showHelpIfEnabled: 
   }
 
   if ((!args.options.output || args.options.output === 'json') &&
-    !cli.getSettingWithDefaultValue<boolean>(settingsNames.printErrorsAsPlainText, true)) {
+    !cli.getSetting<boolean>(settingsNames.printErrorsAsPlainText)) {
     errorMessage = JSON.stringify({ error: errorMessage });
   }
   else {
@@ -1026,7 +1024,7 @@ async function closeWithError(error: any, args: CommandArgs, showHelpIfEnabled: 
 
   await cli.error(errorMessage);
 
-  if (showHelpIfEnabled && cli.getSettingWithDefaultValue<boolean>(settingsNames.showHelpOnFailure, showHelpIfEnabled)) {
+  if (showHelpIfEnabled && cli.getSetting<boolean>(settingsNames.showHelpOnFailure)) {
     await cli.error(`Run 'm365 ${cli.commandToExecute!.name} -h' for help.`);
   }
 
@@ -1048,7 +1046,7 @@ function log(message?: any, ...optionalParams: any[]): void {
 }
 
 async function error(message?: any, ...optionalParams: any[]): Promise<void> {
-  const errorOutput: string = cli.getSettingWithDefaultValue(settingsNames.errorOutput, 'stderr');
+  const errorOutput: string = cli.getSetting(settingsNames.errorOutput);
   if (errorOutput === 'stdout') {
     console.log(message, ...optionalParams);
   }
@@ -1090,7 +1088,7 @@ async function promptForInput(config: InputConfig): Promise<string> {
 }
 
 async function handleMultipleResultsFound<T>(message: string, values: { [key: string]: T }): Promise<T> {
-  const prompt: boolean = cli.getSettingWithDefaultValue<boolean>(settingsNames.prompt, true);
+  const prompt: boolean = cli.getSetting<boolean>(settingsNames.prompt);
   if (!prompt) {
     throw new Error(`${message} Found: ${Object.keys(values).join(', ')}.`);
   }
@@ -1158,7 +1156,7 @@ export const cli = {
   executeCommandWithOutput,
   formatOutput,
   getCommandInfo,
-  getSettingWithDefaultValue,
+  getSetting,
   handleMultipleResultsFound,
   helpModes,
   helpTargets,

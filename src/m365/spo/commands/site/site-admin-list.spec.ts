@@ -13,7 +13,7 @@ import { sinonUtil } from '../../../../utils/sinonUtil.js';
 import { spo } from '../../../../utils/spo.js';
 import commands from '../../commands.js';
 import command from './site-admin-list.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 
 describe(commands.SITE_ADMIN_LIST, () => {
   let log: any[];
@@ -134,7 +134,7 @@ describe(commands.SITE_ADMIN_LIST, () => {
     sinonUtil.restore([
       request.get,
       request.post,
-      cli.getSettingWithDefaultValue,
+      cli.getSetting,
       spo.getPrimaryAdminLoginNameAsAdmin,
       spo.getPrimaryOwnerLoginFromSite,
       spo.getSiteAdminPropertiesByUrl
@@ -320,12 +320,12 @@ describe(commands.SITE_ADMIN_LIST, () => {
   });
 
   it('fails validation when the url option not specified', async () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = await command.validate({

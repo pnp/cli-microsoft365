@@ -8,7 +8,7 @@ import { CommandInfo } from '../../../../cli/CommandInfo.js';
 import { Logger } from '../../../../cli/Logger.js';
 import { CommandError } from '../../../../Command.js';
 import request from '../../../../request.js';
-import { settingsNames } from '../../../../settingsNames.js';
+import { getDefaultSettingValue, settingsNames } from '../../../../settingsNames.js';
 import { telemetry } from '../../../../telemetry.js';
 import { entraServicePrincipal } from '../../../../utils/entraServicePrincipal.js';
 import { odata } from '../../../../utils/odata.js';
@@ -50,12 +50,12 @@ describe(commands.PERMISSION_ADD, () => {
     auth.connection.active = true;
     commandInfo = cli.getCommandInfo(command);
     commandOptionsSchema = commandInfo.command.getSchemaToParse() as typeof options;
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName: string, defaultValue: any) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName: string) => {
       if (settingName === 'prompt') {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
   });
 
@@ -79,7 +79,7 @@ describe(commands.PERMISSION_ADD, () => {
       request.patch,
       request.post,
       odata.getAllItems,
-      cli.getSettingWithDefaultValue
+      cli.getSetting
     ]);
   });
 
@@ -362,12 +362,12 @@ describe(commands.PERMISSION_ADD, () => {
   });
 
   it('fails validation if both applicationPermissions or delegatedPermissions is not passed', () => {
-    sinon.stub(cli, 'getSettingWithDefaultValue').callsFake((settingName, defaultValue) => {
+    sinon.stub(cli, 'getSetting').callsFake((settingName) => {
       if (settingName === settingsNames.prompt) {
         return false;
       }
 
-      return defaultValue;
+      return getDefaultSettingValue(settingName);
     });
 
     const actual = commandOptionsSchema.safeParse({});
