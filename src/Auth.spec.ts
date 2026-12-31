@@ -141,6 +141,8 @@ describe('Auth', () => {
       (auth as any).storeConnectionInfo,
       (auth as any).getConnectionInfoFromStorage,
       (auth as any).getAllConnectionsFromStorage,
+      auth.getConnectionStorage,
+      auth.getAllConnectionsStorage,
       publicApplication.acquireTokenSilent,
       publicApplication.acquireTokenByDeviceCode,
       publicApplication.acquireTokenByUsernamePassword,
@@ -423,6 +425,63 @@ describe('Auth', () => {
 
     await auth.ensureAccessToken(resource, logger);
     assert(acquireTokenByDeviceCodeStub.called);
+  });
+
+  it('replaces the named connection when device code sign-in returns a different identity', async () => {
+    const name = 'Contoso';
+    const otherConnection = { ...activeConnection, name: 'Fabrikam', identityId: 'other-account' };
+    const previousConnection = { ...activeConnection, name };
+    Object.assign(auth.connection, previousConnection, {
+      accessTokens: { 'https://graph.microsoft.com': { accessToken: 'old-token', expiresOn: null } },
+      spoUrl: 'https://previous.sharepoint.com',
+      spoTenantId: identityTenantId
+    });
+    sinonUtil.restore([(auth as any).getAllConnectionsFromStorage, auth.storeConnectionInfo]);
+    sinon.stub(auth as any, 'getAllConnectionsFromStorage').resolves([previousConnection, otherConnection]);
+    sinon.stub(auth, 'getConnectionStorage').returns(new MockTokenStorage());
+    const storage: TokenStorage = new MockTokenStorage();
+    const saveConnections = sinon.spy(storage, 'set');
+    sinon.stub(auth, 'getAllConnectionsStorage').returns(storage);
+    sinon.stub(auth as any, 'getPublicClient').returns(publicApplication);
+    sinon.stub(tokenCache, 'getAllAccounts').resolves([]);
+    const newIdentityId = 'new-account';
+    const payload = Buffer.from(JSON.stringify({ oid: newIdentityId, tid: identityTenantId, upn: 'new-user' })).toString('base64url');
+    const accessToken = `header.${payload}.signature`;
+    const expiresOn = new Date(Date.now() + 60_000);
+    const signIn = sinon.stub(publicApplication, 'acquireTokenByDeviceCode').resolves({ accessToken, expiresOn } as msal.AuthenticationResult);
+
+    assert.strictEqual(await auth.ensureAccessToken(resource, logger, false, false, true), accessToken);
+
+    assert(signIn.calledOnce);
+    const connections = await auth.getAllConnections();
+    assert.deepStrictEqual(connections.map(c => [c.name, c.identityId]), [[name, newIdentityId], ['Fabrikam', 'other-account']]);
+    assert.deepStrictEqual(connections[0].accessTokens, { [resource]: { accessToken, expiresOn } });
+    assert.strictEqual(connections[0].spoUrl, undefined);
+    assert.strictEqual(connections[0].spoTenantId, undefined);
+    assert(saveConnections.calledOnceWithExactly(JSON.stringify(connections)));
+  });
+
+  it('preserves other cached tokens when renewing a named connection for the same identity', async () => {
+    const cachedToken = { accessToken: 'graph-token', expiresOn: null };
+    Object.assign(auth.connection, {
+      name: 'Contoso',
+      identityTenantId,
+      accessTokens: { 'https://graph.microsoft.com': cachedToken },
+      spoUrl: 'https://contoso.sharepoint.com'
+    });
+    sinon.stub(auth as any, 'getPublicClient').returns(publicApplication);
+    const payload = Buffer.from(JSON.stringify({ oid: identityId, tid: identityTenantId, upn: identityName })).toString('base64url');
+    const accessToken = `header.${payload}.signature`;
+    const expiresOn = new Date(Date.now() + 60_000);
+    sinon.stub(publicApplication, 'acquireTokenSilent').resolves({ accessToken, expiresOn } as msal.AuthenticationResult);
+
+    assert.strictEqual(await auth.ensureAccessToken(resource, logger, false, false, true), accessToken);
+
+    assert.deepStrictEqual(auth.connection.accessTokens, {
+      'https://graph.microsoft.com': cachedToken,
+      [resource]: { accessToken, expiresOn }
+    });
+    assert.strictEqual(auth.connection.spoUrl, 'https://contoso.sharepoint.com');
   });
 
   it('retrieves token using password flow when authType password specified', async () => {
