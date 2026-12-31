@@ -113,6 +113,7 @@ const dictionary = [
   'record',
   'records',
   'recycle',
+  'refresh',
   'registration',
   'request',
   'resolver',
