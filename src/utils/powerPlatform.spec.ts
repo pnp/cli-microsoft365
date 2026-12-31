@@ -537,4 +537,20 @@ describe('utils/powerPlatform', () => {
     assert.strictEqual(actual, solutionResponse.value[0]);
   });
   //#endregion
+
+  it('derives the environment api host from an environment id', () => {
+    assert.strictEqual(powerPlatform.getApiHost('Default-d87a7535-dd31-4437-bfe1-95340acd55c5', 'environment'), 'defaultd87a7535dd314437bfe195340acd55.c5.environment.api.powerplatform.com');
+  });
+
+  it('derives the environment api host from a GUID environment id', () => {
+    assert.strictEqual(powerPlatform.getApiHost('D87A7535-DD31-4437-BFE1-95340ACD55C5', 'environment'), 'd87a7535dd314437bfe195340acd55.c5.environment.api.powerplatform.com');
+  });
+
+  it('derives the tenant api host from a tenant id', () => {
+    assert.strictEqual(powerPlatform.getApiHost('11111111-2222-3333-4444-555555555566', 'tenant'), 'il-111111112222333344445555555555.66.tenant.api.powerplatform.com');
+  });
+
+  it('throws when the id contains invalid characters', () => {
+    assert.throws(() => powerPlatform.getApiHost('evil.com/x', 'environment'), new Error("'evil.com/x' is not a valid environment id."));
+  });
 });

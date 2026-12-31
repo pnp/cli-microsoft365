@@ -16,6 +16,7 @@ export default {
   ENVIRONMENT_LIST: `${prefix} environment list`,
   GATEWAY_GET: `${prefix} gateway get`,
   GATEWAY_LIST: `${prefix} gateway list`,
+  MANAGEDAPP_LIST: `${prefix} managedapp list`,
   MANAGEMENTAPP_ADD: `${prefix} managementapp add`,
   MANAGEMENTAPP_LIST: `${prefix} managementapp list`,
   SOLUTION_GET: `${prefix} solution get`,

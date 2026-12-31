@@ -190,5 +190,24 @@ export const powerPlatform = {
     }
 
     return result.value[0];
+  },
+
+  /**
+   * Builds the host name of the Power Platform API endpoint for an environment
+   * or tenant id. The id is lower-cased, dashes are removed and the last two
+   * characters become a separate label. A prefix can be used for tenant
+   * islands (e.g. 'il-').
+   */
+  getApiHost(id: string, type: 'environment' | 'tenant'): string {
+    if (!/^[a-z0-9-]{3,}$/i.test(id)) {
+      throw new Error(`'${id}' is not a valid ${type} id.`);
+    }
+
+    const normalized = id.toLowerCase().replace(/-/g, '');
+    const rest = normalized.substring(0, normalized.length - 2);
+    const suffix = normalized.substring(normalized.length - 2);
+    const prefix = type === 'tenant' ? 'il-' : '';
+
+    return `${prefix}${rest}.${suffix}.${type}.api.powerplatform.com`;
   }
 };
