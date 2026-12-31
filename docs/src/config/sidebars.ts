@@ -2334,6 +2334,11 @@ const sidebars: SidebarsConfig = {
               type: 'doc',
               label: 'containertype remove',
               id: 'cmd/spe/containertype/containertype-remove'
+            },
+            {
+              type: 'doc',
+              label: 'containertype set',
+              id: 'cmd/spe/containertype/containertype-set'
             }
           ]
         }

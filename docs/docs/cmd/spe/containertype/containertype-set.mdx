@@ -1,0 +1,199 @@
+import Global from '../../_global.mdx';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# spe containertype set
+
+Updates a SharePoint Embedded container type
+
+## Usage
+
+```sh
+m365 spe containertype set [options]
+```
+
+## Options
+
+```md definition-list
+`-i, --id [id]`
+: The ID of the container type. Specify either `id` or `name` but not both.
+
+`-n, --name [name]`
+: The container type name. Specify either `id` or `name` but not both.
+
+`--newName [newName]`
+: New name for the container type.
+
+`--urlTemplate [urlTemplate]`
+: Pattern used to redirect files.
+
+`--isDiscoverabilityEnabled [isDiscoverabilityEnabled]`
+: Indicates whether items from containers are surfaced in experiences such as My Activity or Microsoft 365. Valid values: `true`, `false`.
+
+`--isSearchEnabled [isSearchEnabled]`
+: Indicates whether search is enabled. Valid values: `true`, `false`.
+
+`--isItemVersioningEnabled [isItemVersioningEnabled]`
+: Indicates whether item versioning is enabled. Valid values: `true`, `false`.
+
+`--itemMajorVersionLimit [itemMajorVersionLimit]`
+: Maximum number of versions. Versioning must be enabled.
+
+`--isSharingRestricted [isSharingRestricted]`
+: Only the manager and owner can share files in the container if restricted sharing is enabled. Valid values: `true`, `false`.
+
+`--sharingCapability [sharingCapability]`
+: Sharing capabilities permitted for containers. The possible values are: `disabled`, `externalUserSharingOnly`, `externalUserAndGuestSharing`, `existingExternalUserSharingOnly`.
+
+`--consumingTenantOverridables [consumingTenantOverridables]`
+: A comma-separated list of settings that can be overridden in the consuming tenant. Replaces the current list. The possible values are: `urlTemplate`, `isDiscoverabilityEnabled`, `isSearchEnabled`, `isItemVersioningEnabled`, `itemMajorVersionLimit`, `maxStoragePerContainerInBytes`.
+```
+
+<Global />
+
+## Remarks
+
+Specify at least one property to update. Properties that you don't specify keep their value.
+
+It can take up to 24 hours before the changes are visible in the registrations of the container type. Settings that a consuming tenant has overridden aren't updated.
+
+Some settings might not apply to existing containers. Update those containers separately.
+
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions                         |
+  |-----------------|-------------------------------------|
+  | Microsoft Graph | FileStorageContainerType.Manage.All |
+
+  :::info
+
+  To use this command you must be either **SharePoint Administrator** or **Global Administrator**.
+
+  :::
+
+  </TabItem>
+  <TabItem value="Application">
+
+  This command does not support application permissions.
+
+  </TabItem>
+</Tabs>
+
+## Examples
+
+Updates the name of a container type specified by ID
+
+```sh
+m365 spe containertype set --id de988700-d700-020e-0a00-0831f3042f00 --newName "Standard containers"
+```
+
+Updates the name of a container type specified by name
+
+```sh
+m365 spe containertype set --name "Old CT Name" --newName "New CT Name"
+```
+
+Updates the versioning and sharing settings of a container type
+
+```sh
+m365 spe containertype set --id de988700-d700-020e-0a00-0831f3042f00 --isItemVersioningEnabled true --isSharingRestricted false
+```
+
+Updates the URL template of a container type and enables search
+
+```sh
+m365 spe containertype set --id de988700-d700-020e-0a00-0831f3042f00 --urlTemplate "https://app.contoso.com/redirect?tenant={tenant-id}&drive={drive-id}&folder={folder-id}&item={item-id}" --isSearchEnabled true
+```
+
+Updates the name and multiple settings of a container type specified by name
+
+```sh
+m365 spe containertype set --name "Contoso CT" --newName "Contoso CT Updated" --isDiscoverabilityEnabled false --sharingCapability externalUserAndGuestSharing
+```
+
+## Response
+
+<Tabs>
+  <TabItem value="JSON">
+
+  ```json
+  {
+    "id": "de988700-d700-020e-0a00-0831f3042f00",
+    "name": "Contoso CT Updated",
+    "owningAppId": "11335700-9a00-4c00-84dd-0c210f203f00",
+    "billingClassification": "trial",
+    "billingStatus": "valid",
+    "createdDateTime": "2025-08-28T06:13:12.0080609Z",
+    "etag": "MC4wLjAuMQ==",
+    "settings": {
+      "sharingCapability": "externalUserAndGuestSharing",
+      "urlTemplate": "",
+      "isDiscoverabilityEnabled": false,
+      "isSearchEnabled": true,
+      "isItemVersioningEnabled": true,
+      "itemMajorVersionLimit": 500,
+      "maxStoragePerContainerInBytes": 27487790694400,
+      "isSharingRestricted": false,
+      "consumingTenantOverridables": ""
+    }
+  }
+  ```
+
+  </TabItem>
+  <TabItem value="Text">
+
+  ```text
+  billingClassification: trial
+  billingStatus        : valid
+  createdDateTime      : 2025-08-28T06:13:12.0080609Z
+  etag                 : MC4wLjAuMQ==
+  id                   : de988700-d700-020e-0a00-0831f3042f00
+  name                 : Contoso CT Updated
+  owningAppId          : 11335700-9a00-4c00-84dd-0c210f203f00
+  settings             : {"sharingCapability":"externalUserAndGuestSharing","urlTemplate":"","isDiscoverabilityEnabled":false,"isSearchEnabled":true,"isItemVersioningEnabled":true,"itemMajorVersionLimit":500,"maxStoragePerContainerInBytes":27487790694400,"isSharingRestricted":false,"consumingTenantOverridables":""}
+  ```
+
+  </TabItem>
+  <TabItem value="CSV">
+
+  ```csv
+  id,name,owningAppId,billingClassification,billingStatus,createdDateTime,etag
+  de988700-d700-020e-0a00-0831f3042f00,Contoso CT Updated,11335700-9a00-4c00-84dd-0c210f203f00,trial,valid,2025-08-28T06:13:12.0080609Z,MC4wLjAuMQ==
+  ```
+
+  </TabItem>
+  <TabItem value="Markdown">
+
+  ```md
+  # spe containertype set --name "Contoso CT" --newName "Contoso CT Updated" --isDiscoverabilityEnabled "false" --sharingCapability "externalUserAndGuestSharing"
+
+  Date: 28/12/2026
+
+  ## Contoso CT Updated (de988700-d700-020e-0a00-0831f3042f00)
+
+  Property | Value
+  ---------|-------
+  id | de988700-d700-020e-0a00-0831f3042f00
+  name | Contoso CT Updated
+  owningAppId | 11335700-9a00-4c00-84dd-0c210f203f00
+  billingClassification | trial
+  billingStatus | valid
+  createdDateTime | 2025-08-28T06:13:12.0080609Z
+  etag | MC4wLjAuMQ==
+  ```
+
+  </TabItem>
+</Tabs>
+
+## More information
+
+In SharePoint Embedded, all files and documents are stored in Containers, and each Container is identified by a Container Type.
+
+Container Type is a property stamped on every Container instance. Each Container Type is owned by one Application, and each Application can own only one Container Type.
+
+The primary function of a Container Type is to manage the application workload that can access the Containers. Container Type defines the access permissions an Application has towards all Containers of that type, including create, read, write, delete containers; manage container permissions, etc.
+
+More information about SharePoint Embedded and the limits can be found at the following location: [SharePoint Embedded](https://learn.microsoft.com/en-us/sharepoint/dev/embedded/concepts/app-concepts/containertypes#sharepoint-embedded-trial-container-types)

@@ -17,5 +17,6 @@ export default {
   CONTAINERTYPE_ADD: `${prefix} containertype add`,
   CONTAINERTYPE_GET: `${prefix} containertype get`,
   CONTAINERTYPE_LIST: `${prefix} containertype list`,
-  CONTAINERTYPE_REMOVE: `${prefix} containertype remove`
+  CONTAINERTYPE_REMOVE: `${prefix} containertype remove`,
+  CONTAINERTYPE_SET: `${prefix} containertype set`
 };
