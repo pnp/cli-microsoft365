@@ -30,6 +30,25 @@ m365 teams meeting transcript list [options]
 
 <Global />
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions                      |
+  |-----------------|----------------------------------|
+  | Microsoft Graph | OnlineMeetingTranscript.Read.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                                     |
+  |-----------------|-------------------------------------------------|
+  | Microsoft Graph | OnlineMeetingTranscript.Read.All, User.Read.All |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Lists all transcripts made for the current signed in user and Microsoft Teams meeting with given id

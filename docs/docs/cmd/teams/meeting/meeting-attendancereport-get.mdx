@@ -47,6 +47,25 @@ This method doesn't support channel meetings.
 
 :::
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions                    |
+  |-----------------|--------------------------------|
+  | Microsoft Graph | OnlineMeetingArtifact.Read.All |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                                   |
+  |-----------------|-----------------------------------------------|
+  | Microsoft Graph | OnlineMeetingArtifact.Read.All, User.Read.All |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Gets the specified attendance report made for the current signed in user and Microsoft Teams meeting with given id.

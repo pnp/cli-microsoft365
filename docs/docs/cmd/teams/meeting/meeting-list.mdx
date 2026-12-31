@@ -40,15 +40,34 @@ m365 teams meeting list [options]
 
 To use application permission for this command, an [application access policy](https://learn.microsoft.com/en-us/graph/cloud-communication-online-meeting-application-access-policy) must be created and assigned to a user. This authorizes the app configured in the policy to retrieve online meetings on behalf of that user.
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions                              |
+  |-----------------|------------------------------------------|
+  | Microsoft Graph | Calendars.ReadBasic, OnlineMeetings.Read |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                                                 |
+  |-----------------|-------------------------------------------------------------|
+  | Microsoft Graph | Calendars.ReadBasic, OnlineMeetings.Read.All, User.Read.All |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
-List all meetings of the currently logged in user between two specific dates
+List all meetings of the currently logged in user between two specific dates.
 
 ```sh
 m365 teams meeting list --startDateTime '2022-01-01T10:00:00Z' --endDateTime '2022-03-31T23:59:59Z'
 ```
 
-List all meetings for a specific user retrieved by email of which the user is an organizer using application permissions
+List all meetings for a specific user retrieved by email of which the user is an organizer using application permissions.
 
 ```sh
 m365 teams meeting list --startDateTime '2022-01-01T10:00:00Z' --email user@tenant.com --isOrganizer

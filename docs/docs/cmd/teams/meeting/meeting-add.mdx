@@ -46,6 +46,25 @@ This command creates a standalone meeting that is not associated with any event 
 
 To create an online meeting for a specific organizer, use the `organizerEmail` option along with app-only permissions. The application should have the _OnlineMeetings.ReadWrite.All_ permissions, and a special policy should be assigned to the user specified in the `organizerEmail` option. You can find more information on how to assign this policy to a user [here](https://learn.microsoft.com/en-us/graph/cloud-communication-online-meeting-application-access-policy).
 
+## Permissions
+
+<Tabs>
+  <TabItem value="Delegated">
+
+  | Resource        | Permissions              |
+  |-----------------|--------------------------|
+  | Microsoft Graph | OnlineMeetings.ReadWrite |
+
+  </TabItem>
+  <TabItem value="Application">
+
+  | Resource        | Permissions                                 |
+  |-----------------|---------------------------------------------|
+  | Microsoft Graph | OnlineMeetings.ReadWrite.All, User.Read.All |
+
+  </TabItem>
+</Tabs>
+
 ## Examples
 
 Create a new online meeting for the currently logged-in user, starting immediately and ending after one hour. 
