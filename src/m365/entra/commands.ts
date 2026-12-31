@@ -18,6 +18,7 @@ export default {
   APP_LIST: `${prefix} app list`,
   APP_REMOVE: `${prefix} app remove`,
   APP_SET: `${prefix} app set`,
+  APP_CREDENTIAL_LIST: `${prefix} app credential list`,
   APP_PERMISSION_ADD: `${prefix} app permission add`,
   APP_PERMISSION_LIST: `${prefix} app permission list`,
   APP_PERMISSION_REMOVE: `${prefix} app permission remove`,
