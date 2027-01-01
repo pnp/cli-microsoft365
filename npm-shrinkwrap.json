@@ -9,8 +9,9 @@
       "version": "12.2.0",
       "license": "MIT",
       "dependencies": {
-        "@azure/msal-common": "^16.18.0",
-        "@azure/msal-node": "^7.2.4",
+        "@azure/msal-common": "^16.18.1",
+        "@azure/msal-node": "^7.2.5",
+        "@azure/msal-node-extensions": "5.6.5",
         "@inquirer/confirm": "^6.4.2",
         "@inquirer/input": "^5.2.2",
         "@inquirer/select": "^5.3.2",
@@ -19,7 +20,7 @@
         "adaptivecards": "^3.0.6",
         "adaptivecards-templating": "^2.3.1",
         "adm-zip": "^0.6.1",
-        "axios": "^1.22.0",
+        "axios": "^1.23.0",
         "chalk": "^6.0.1",
         "clipboardy": "^5.3.2",
         "configstore": "^8.0.0",
@@ -66,20 +67,20 @@
         "@types/update-notifier": "^6.0.9",
         "@types/uuid": "^10.0.0",
         "@types/yargs-parser": "^21.0.3",
-        "@typescript-eslint/eslint-plugin": "^8.76.0",
+        "@typescript-eslint/eslint-plugin": "^8.77.0",
         "@typescript-eslint/parser": "^8.74.0",
         "c8": "^12.0.0",
         "eslint": "^10.17.0",
         "eslint-plugin-mocha": "^12.0.2",
-        "globals": "^17.15.0",
+        "globals": "^17.15.1",
         "mocha": "^12.0.3",
-        "rimraf": "^6.1.5",
+        "rimraf": "^6.1.6",
         "sinon": "^22.1.0",
         "source-map-support": "^0.5.21",
         "typescript-native": "npm:typescript@^7.0.2"
       },
       "optionalDependencies": {
-        "@azure/msal-node-extensions": "^5.6.4"
+        "@azure/msal-node-extensions": "^5.6.5"
       }
     },
     "node_modules/@actions/core": {
@@ -114,36 +115,36 @@
       "license": "MIT"
     },
     "node_modules/@azure/msal-common": {
-      "version": "16.18.0",
-      "resolved": "https://registry.npmjs.org/@azure/msal-common/-/msal-common-16.18.0.tgz",
-      "integrity": "sha512-s8KSGftv9kpQDD4RpOPTdsyK3SjSIKdCNDfAjeWOQAKi/EkNZ0Bk9ePZS+rUdYXXSSuQH5n992+zOZFP60W+uw==",
+      "version": "16.18.1",
+      "resolved": "https://registry.npmjs.org/@azure/msal-common/-/msal-common-16.18.1.tgz",
+      "integrity": "sha512-TIVEKteNU/wwaGYhdxr399oRfE/J9XR4tJVW5SSrh5q97sSrjT/FMuJtZx1YrXaRO1zd1vEFreZWEStiL29Hcg==",
       "license": "MIT",
       "engines": {
         "node": ">=0.8.0"
       }
     },
     "node_modules/@azure/msal-node": {
-      "version": "7.2.4",
-      "resolved": "https://registry.npmjs.org/@azure/msal-node/-/msal-node-7.2.4.tgz",
-      "integrity": "sha512-zJxXVdSuWgog5ZVKGfS/OqZqKGkNu/N55xHlyGYvwJzjgWJWqCg0zy9meOCa7CFG1npTGdX4bvtNS/zZ7tQdzg==",
+      "version": "7.2.5",
+      "resolved": "https://registry.npmjs.org/@azure/msal-node/-/msal-node-7.2.5.tgz",
+      "integrity": "sha512-DmgN4jTdXbxDY4z8L4rnwOPzEllidzKAH5ep5AlLPxejMPW1w42KxlGbyKpYdiDukopt0CKDnNKU9hPz47fd+g==",
       "license": "MIT",
       "dependencies": {
-        "@azure/msal-common": "16.18.0",
-        "jsonwebtoken": "^9.0.0"
+        "@azure/msal-common": "16.18.1",
+        "jsonwebtoken": "^9.0.3"
       },
       "engines": {
         "node": ">=20"
       }
     },
     "node_modules/@azure/msal-node-extensions": {
-      "version": "5.6.4",
-      "resolved": "https://registry.npmjs.org/@azure/msal-node-extensions/-/msal-node-extensions-5.6.4.tgz",
-      "integrity": "sha512-rtPxjC4Ij/uUQc5Sf2hCtiqwRYm3P2KW5uXMqyvbt2q0+VgsOyuCTY4MTtn+1C7koi80D2jYKAE7Hr/MAVwcCA==",
+      "version": "5.6.5",
+      "resolved": "https://registry.npmjs.org/@azure/msal-node-extensions/-/msal-node-extensions-5.6.5.tgz",
+      "integrity": "sha512-N5tEBN2GKW8pCRJ4twijuLbSx2ldMNpBcC1xBBqv5moQ2Yy3M/upRka16hRhak2pfEaQAPoP051aF8eqbOF2sg==",
       "hasInstallScript": true,
       "license": "MIT",
       "optional": true,
       "dependencies": {
-        "@azure/msal-common": "16.18.0",
+        "@azure/msal-common": "16.18.1",
         "@azure/msal-node-runtime": "^0.20.0",
         "keytar": "^7.8.0"
       },
@@ -529,9 +530,9 @@
       }
     },
     "node_modules/@isaacs/nonrecursive-glob-match": {
-      "version": "1.1.0",
-      "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
-      "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+      "version": "1.1.11",
+      "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.11.tgz",
+      "integrity": "sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==",
       "dev": true,
       "license": "BlueOak-1.0.0"
     },
@@ -855,17 +856,17 @@
       "license": "MIT"
     },
     "node_modules/@typescript-eslint/eslint-plugin": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.76.0.tgz",
-      "integrity": "sha512-zZlTnZBaPtAuFcbFsFjUU5DcAj47rn4YH6I1gmIt9KqWYwsSjVDM6Sw/HlahpynfX/a2tTu3ybRCqUeuLMWS2g==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.77.0.tgz",
+      "integrity": "sha512-qmuBlHsAtV301V38eoukXa5A61kTrAk3RCl0CDdoHryCo3z0Sq0+o8KqtYoLFSX5BtSYprI8BabtDa9CYXjyLA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
         "@eslint-community/regexpp": "^4.12.2",
-        "@typescript-eslint/scope-manager": "8.76.0",
-        "@typescript-eslint/type-utils": "8.76.0",
-        "@typescript-eslint/utils": "8.76.0",
-        "@typescript-eslint/visitor-keys": "8.76.0",
+        "@typescript-eslint/scope-manager": "8.77.0",
+        "@typescript-eslint/type-utils": "8.77.0",
+        "@typescript-eslint/utils": "8.77.0",
+        "@typescript-eslint/visitor-keys": "8.77.0",
         "ignore": "^7.0.5",
         "natural-compare": "^1.4.0",
         "ts-api-utils": "^2.5.0"
@@ -878,22 +879,22 @@
         "url": "https://opencollective.com/typescript-eslint"
       },
       "peerDependencies": {
-        "@typescript-eslint/parser": "^8.76.0",
+        "@typescript-eslint/parser": "^8.77.0",
         "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
         "typescript": ">=4.8.4 <6.1.0"
       }
     },
     "node_modules/@typescript-eslint/parser": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.76.0.tgz",
-      "integrity": "sha512-3eGOjslPhz/9Z+UMVI7G/4zPc1PseTX6OufRtD9kdEOyTLNgisAAMFs/3AdMUHzigs+Cdnqz74CsOKJcSouk6g==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.77.0.tgz",
+      "integrity": "sha512-9M/kEOFLgqgTYZTymcJHmv/lt7+sF5dcvgr31AJkuM3aEPVpEzm7QFa+FnzbdhEAk6ZFWbMCClMwWKVUKTuKjQ==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/scope-manager": "8.76.0",
-        "@typescript-eslint/types": "8.76.0",
-        "@typescript-eslint/typescript-estree": "8.76.0",
-        "@typescript-eslint/visitor-keys": "8.76.0",
+        "@typescript-eslint/scope-manager": "8.77.0",
+        "@typescript-eslint/types": "8.77.0",
+        "@typescript-eslint/typescript-estree": "8.77.0",
+        "@typescript-eslint/visitor-keys": "8.77.0",
         "debug": "^4.4.3"
       },
       "engines": {
@@ -909,14 +910,14 @@
       }
     },
     "node_modules/@typescript-eslint/project-service": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.76.0.tgz",
-      "integrity": "sha512-2gboj5OdZnSy8fa18oda9Tq1Ci12bkES1zKI1CGS3a2jHWaFQblglQdH6jbupOp7edEcEhrEG4Z03NaX4zEVpg==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.77.0.tgz",
+      "integrity": "sha512-l12aAWXIt75NneURk/9B/QhN95eV+5Vq8uRxFIAZeaJwMZEDyMrdZCWb5ahXLigU5h4LBX6r9F2mcee45rXKnQ==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/tsconfig-utils": "^8.76.0",
-        "@typescript-eslint/types": "^8.76.0",
+        "@typescript-eslint/tsconfig-utils": "^8.77.0",
+        "@typescript-eslint/types": "^8.77.0",
         "debug": "^4.4.3"
       },
       "engines": {
@@ -931,14 +932,14 @@
       }
     },
     "node_modules/@typescript-eslint/scope-manager": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.76.0.tgz",
-      "integrity": "sha512-KVbsme1Zf4klZYq/1gzE3J2jtE/k34FrFv/Fx7il62SkIaL+d+nMOKDK8fe4wuaDpcAFMWsV5lZQeCdpV6AKfA==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.77.0.tgz",
+      "integrity": "sha512-XwAZH/uDu+mmfxj+8RQQPVJhAKi+sXVMB2Q2GmfhlpdBgi1EgyZikbT2UpqhUBsWryOxY36euvrTygKb/hiPpg==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/types": "8.76.0",
-        "@typescript-eslint/visitor-keys": "8.76.0"
+        "@typescript-eslint/types": "8.77.0",
+        "@typescript-eslint/visitor-keys": "8.77.0"
       },
       "engines": {
         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -949,9 +950,9 @@
       }
     },
     "node_modules/@typescript-eslint/tsconfig-utils": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.76.0.tgz",
-      "integrity": "sha512-YMfqFYyL+K7X+yE2n+NTgDbctdSfZUF4WkAb0KUFskdY59JSxLWfes7H891oRsDnUbG2RJR3IOy/krOlUsvr4A==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.77.0.tgz",
+      "integrity": "sha512-0L+RQvK6DSK4OMfYilcVVbUEbNQfbNv5CNYROO/iTOZ3P2+KFP+D7aPQQIwhUovrNFQGxp4i7ZAEk7A5mmtONg==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -966,15 +967,15 @@
       }
     },
     "node_modules/@typescript-eslint/type-utils": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.76.0.tgz",
-      "integrity": "sha512-Jg1Ssxg6AwIv9oHJ3KjH2UPM00SwCg457s2cVxRcdsuE6Mh1ufdpRgnjOlpKNaitfUHIcPreu1UVD2ZhVZLiEg==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.77.0.tgz",
+      "integrity": "sha512-tV7kDChuxjWu9DNege/2NLrr4KJyM3jm96QeOz+HVCnTxelpEDyGVezvUNMkfMM57Q6rHEIa07JxImQb2b6WNA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/types": "8.76.0",
-        "@typescript-eslint/typescript-estree": "8.76.0",
-        "@typescript-eslint/utils": "8.76.0",
+        "@typescript-eslint/types": "8.77.0",
+        "@typescript-eslint/typescript-estree": "8.77.0",
+        "@typescript-eslint/utils": "8.77.0",
         "debug": "^4.4.3",
         "ts-api-utils": "^2.5.0"
       },
@@ -991,9 +992,9 @@
       }
     },
     "node_modules/@typescript-eslint/types": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.76.0.tgz",
-      "integrity": "sha512-24hyaXm6fNuSu0vsfyRuhVRqh0EVlKEu0cSswcC2+j/1TwZgEkiP7ubE+u9D4NRO0HyUpdC/I6K+BrFfG4VU+g==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.77.0.tgz",
+      "integrity": "sha512-NHEz9nEsuZ/r0TdZsix3DesI3E6RYtkg/AjvomHxMQxh0/UCmLf9Ie2SJ08gxosqbygj/GHlMl//cnaIjxb8aA==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -1005,16 +1006,16 @@
       }
     },
     "node_modules/@typescript-eslint/typescript-estree": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.76.0.tgz",
-      "integrity": "sha512-EMNEt7arO9LBf2STCerEOuEmw8MPdIt3LDBAbvPM3w4vSrJomCto6p2kZ4QGUvPH8dEV86FyHLeZ5hEJ3Yoj7g==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.77.0.tgz",
+      "integrity": "sha512-vzGgZBLFLQjFSP57Zb+HD1KG+xvS6XnJWJDl7EwYFuD2onhBNOLg5cXGls/MJUedEIy/+iO8OhCijFzA1TDSFw==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/project-service": "8.76.0",
-        "@typescript-eslint/tsconfig-utils": "8.76.0",
-        "@typescript-eslint/types": "8.76.0",
-        "@typescript-eslint/visitor-keys": "8.76.0",
+        "@typescript-eslint/project-service": "8.77.0",
+        "@typescript-eslint/tsconfig-utils": "8.77.0",
+        "@typescript-eslint/types": "8.77.0",
+        "@typescript-eslint/visitor-keys": "8.77.0",
         "debug": "^4.4.3",
         "minimatch": "^11.0.1",
         "semver": "^7.7.3",
@@ -1042,15 +1043,28 @@
         }
       }
     },
+    "node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion": {
+      "version": "5.1.6",
+      "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+      "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "balanced-match": "^4.0.2"
+      },
+      "engines": {
+        "node": "20 || >=22"
+      }
+    },
     "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch": {
-      "version": "11.0.13",
-      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.13.tgz",
-      "integrity": "sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==",
+      "version": "11.0.23",
+      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.23.tgz",
+      "integrity": "sha512-WHiydKyU5ZyO/Oyu3Cvgzx/P6Gxh8B7Gef9f+AprkOKVyFkCFuxPxvf1zCG1RUiQ1XkKINqazRCtpQSWgAm4Hw==",
       "dev": true,
       "license": "BlueOak-1.0.0",
       "dependencies": {
-        "@isaacs/nonrecursive-glob-match": "^1.1.0",
-        "brace-expansion": "^5.0.12"
+        "@isaacs/nonrecursive-glob-match": "^1.1.11",
+        "brace-expansion": "^5.1.6"
       },
       "engines": {
         "node": "20 || >=22"
@@ -1060,16 +1074,16 @@
       }
     },
     "node_modules/@typescript-eslint/utils": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.76.0.tgz",
-      "integrity": "sha512-jFiCteg98LbMXBmGG9/5LKd2o9YrM030MzvxST6mWAIZcVCAIqIqWq9R3OhUiglBWujn4DVwJid5dG3Afckq6g==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.77.0.tgz",
+      "integrity": "sha512-KYzsvQe0SpAbLwxQr4QgCNhOl6Vq3HvcqS73GUsZbSWS2Q+XnyQkKB3PffGvMmwZabUfGBp7BVz7xSad077IOA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
         "@eslint-community/eslint-utils": "^4.9.1",
-        "@typescript-eslint/scope-manager": "8.76.0",
-        "@typescript-eslint/types": "8.76.0",
-        "@typescript-eslint/typescript-estree": "8.76.0"
+        "@typescript-eslint/scope-manager": "8.77.0",
+        "@typescript-eslint/types": "8.77.0",
+        "@typescript-eslint/typescript-estree": "8.77.0"
       },
       "engines": {
         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -1084,13 +1098,13 @@
       }
     },
     "node_modules/@typescript-eslint/visitor-keys": {
-      "version": "8.76.0",
-      "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.76.0.tgz",
-      "integrity": "sha512-6UpwGN+GRJHab+ultfBzfKzUMZL4yaRAWvcpZt/l8ZavFItPL25s+c+NmhkodlvngWmvVcrWMG6/g+aRClQmjg==",
+      "version": "8.77.0",
+      "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.77.0.tgz",
+      "integrity": "sha512-e9PamQeZQ8a69fJwJ4jX18GIGFUgnax2uKBVWJlXznN7wJI8crevWDo3hKIDE5Yw9MAwlb7ICG/uV3DAq4EfsQ==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@typescript-eslint/types": "8.76.0",
+        "@typescript-eslint/types": "8.77.0",
         "eslint-visitor-keys": "^5.0.0"
       },
       "engines": {
@@ -1656,9 +1670,9 @@
       }
     },
     "node_modules/axios": {
-      "version": "1.22.0",
-      "resolved": "https://registry.npmjs.org/axios/-/axios-1.22.0.tgz",
-      "integrity": "sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==",
+      "version": "1.23.0",
+      "resolved": "https://registry.npmjs.org/axios/-/axios-1.23.0.tgz",
+      "integrity": "sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==",
       "license": "MIT",
       "dependencies": {
         "follow-redirects": "^1.16.2",
@@ -1851,6 +1865,8 @@
     },
     "node_modules/buffer-equal-constant-time": {
       "version": "1.0.1",
+      "resolved": "https://registry.npmjs.org/buffer-equal-constant-time/-/buffer-equal-constant-time-1.0.1.tgz",
+      "integrity": "sha512-zRpUiDwd/xk6ADqPMATG8vc9VPrkck7T07OIx0gnjmJAnHnTVXNQG3vfvWNuiZIkwu9KrKdA1iJKfsfTVxE6NA==",
       "license": "BSD-3-Clause"
     },
     "node_modules/buffer-from": {
@@ -2425,6 +2441,8 @@
     },
     "node_modules/ecdsa-sig-formatter": {
       "version": "1.0.11",
+      "resolved": "https://registry.npmjs.org/ecdsa-sig-formatter/-/ecdsa-sig-formatter-1.0.11.tgz",
+      "integrity": "sha512-nagl3RYrbNv6kQkeJIpt6NJZy8twLB/2vtz6yN9Z4vRKHN4/QZJIEbqohALSgwKdnksuY3k5Addp5lg8sVoVcQ==",
       "license": "Apache-2.0",
       "dependencies": {
         "safe-buffer": "^5.0.1"
@@ -3139,9 +3157,9 @@
       }
     },
     "node_modules/globals": {
-      "version": "17.15.0",
-      "resolved": "https://registry.npmjs.org/globals/-/globals-17.15.0.tgz",
-      "integrity": "sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==",
+      "version": "17.15.1",
+      "resolved": "https://registry.npmjs.org/globals/-/globals-17.15.1.tgz",
+      "integrity": "sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -3606,10 +3624,12 @@
       }
     },
     "node_modules/jsonwebtoken": {
-      "version": "9.0.2",
+      "version": "9.0.3",
+      "resolved": "https://registry.npmjs.org/jsonwebtoken/-/jsonwebtoken-9.0.3.tgz",
+      "integrity": "sha512-MT/xP0CrubFRNLNKvxJ2BYfy53Zkm++5bX9dtuPbqAeQpTVe0MQTFhao8+Cp//EmJp244xt6Drw/GVEGCUj40g==",
       "license": "MIT",
       "dependencies": {
-        "jws": "^3.2.2",
+        "jws": "^4.0.1",
         "lodash.includes": "^4.3.0",
         "lodash.isboolean": "^3.0.3",
         "lodash.isinteger": "^4.0.4",
@@ -3633,6 +3653,8 @@
     },
     "node_modules/jwa": {
       "version": "1.4.2",
+      "resolved": "https://registry.npmjs.org/jwa/-/jwa-1.4.2.tgz",
+      "integrity": "sha512-eeH5JO+21J78qMvTIDdBXidBd6nG2kZjg5Ohz/1fpa28Z4CcsWUzJ1ZZyFq/3z3N17aZy+ZuBoHljASbL1WfOw==",
       "license": "MIT",
       "dependencies": {
         "buffer-equal-constant-time": "^1.0.1",
@@ -3642,6 +3664,8 @@
     },
     "node_modules/jws": {
       "version": "3.2.3",
+      "resolved": "https://registry.npmjs.org/jws/-/jws-3.2.3.tgz",
+      "integrity": "sha512-byiJ0FLRdLdSVSReO/U4E7RoEyOCKnEnEPMjq3HxWtvzLsV08/i5RQKsFVNkCldrCaPr2vDNAOMsfs8T/Hze7g==",
       "license": "MIT",
       "dependencies": {
         "jwa": "^1.4.2",
@@ -3727,30 +3751,44 @@
     },
     "node_modules/lodash.includes": {
       "version": "4.3.0",
+      "resolved": "https://registry.npmjs.org/lodash.includes/-/lodash.includes-4.3.0.tgz",
+      "integrity": "sha512-W3Bx6mdkRTGtlJISOvVD/lbqjTlPPUDTMnlXZFnVwi9NKJ6tiAk6LVdlhZMm17VZisqhKcgzpO5Wz91PCt5b0w==",
       "license": "MIT"
     },
     "node_modules/lodash.isboolean": {
       "version": "3.0.3",
+      "resolved": "https://registry.npmjs.org/lodash.isboolean/-/lodash.isboolean-3.0.3.tgz",
+      "integrity": "sha512-Bz5mupy2SVbPHURB98VAcw+aHh4vRV5IPNhILUCsOzRmsTmSQ17jIuqopAentWoehktxGd9e/hbIXq980/1QJg==",
       "license": "MIT"
     },
     "node_modules/lodash.isinteger": {
       "version": "4.0.4",
+      "resolved": "https://registry.npmjs.org/lodash.isinteger/-/lodash.isinteger-4.0.4.tgz",
+      "integrity": "sha512-DBwtEWN2caHQ9/imiNeEA5ys1JoRtRfY3d7V9wkqtbycnAmTvRRmbHKDV4a0EYc678/dia0jrte4tjYwVBaZUA==",
       "license": "MIT"
     },
     "node_modules/lodash.isnumber": {
       "version": "3.0.3",
+      "resolved": "https://registry.npmjs.org/lodash.isnumber/-/lodash.isnumber-3.0.3.tgz",
+      "integrity": "sha512-QYqzpfwO3/CWf3XP+Z+tkQsfaLL/EnUlXWVkIk5FUPc4sBdTehEqZONuyRt2P67PXAk+NXmTBcc97zw9t1FQrw==",
       "license": "MIT"
     },
     "node_modules/lodash.isplainobject": {
       "version": "4.0.6",
+      "resolved": "https://registry.npmjs.org/lodash.isplainobject/-/lodash.isplainobject-4.0.6.tgz",
+      "integrity": "sha512-oSXzaWypCMHkPC3NvBEaPHf0KsA5mvPrOPgQWDsbg8n7orZ290M0BmC/jgRZ4vcJ6DTAhjrsSYgdsW/F+MFOBA==",
       "license": "MIT"
     },
     "node_modules/lodash.isstring": {
       "version": "4.0.1",
+      "resolved": "https://registry.npmjs.org/lodash.isstring/-/lodash.isstring-4.0.1.tgz",
+      "integrity": "sha512-0wJxfxH1wgO3GrbuP+dTTk7op+6L41QCXbGINEmD+ny/G/eCqGzxyCsh7159S+mgDDcoarnBw6PC1PS5+wUGgw==",
       "license": "MIT"
     },
     "node_modules/lodash.once": {
       "version": "4.1.1",
+      "resolved": "https://registry.npmjs.org/lodash.once/-/lodash.once-4.1.1.tgz",
+      "integrity": "sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg==",
       "license": "MIT"
     },
     "node_modules/lru-cache": {
@@ -4432,13 +4470,13 @@
       }
     },
     "node_modules/rimraf": {
-      "version": "6.1.5",
-      "resolved": "https://registry.npmjs.org/rimraf/-/rimraf-6.1.5.tgz",
-      "integrity": "sha512-gcNfGUwu0LdM82sEP6J43BqBEtmPXbUEFRqLx44N5QuWI/juZWh78V6op/0LAO0oEZF11+4niWgJqpzKdmpQVw==",
+      "version": "6.1.6",
+      "resolved": "https://registry.npmjs.org/rimraf/-/rimraf-6.1.6.tgz",
+      "integrity": "sha512-pM3zwgzD1R0teSBwc/fPtyCmfdrU/xz6eS/3zK0obbTmDV1Pg50ep2qnSiXO4On71AMBgsSSrnET5U12OtYdlw==",
       "dev": true,
       "license": "BlueOak-1.0.0",
       "dependencies": {
-        "glob": "^15.0.3",
+        "glob": "^15.0.9",
         "package-json-from-dist": "^1.0.1"
       },
       "bin": {
@@ -4451,15 +4489,28 @@
         "url": "https://github.com/sponsors/isaacs"
       }
     },
+    "node_modules/rimraf/node_modules/brace-expansion": {
+      "version": "5.1.6",
+      "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+      "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "balanced-match": "^4.0.2"
+      },
+      "engines": {
+        "node": "20 || >=22"
+      }
+    },
     "node_modules/rimraf/node_modules/glob": {
-      "version": "15.0.3",
-      "resolved": "https://registry.npmjs.org/glob/-/glob-15.0.3.tgz",
-      "integrity": "sha512-jS0UFLp3y/7+mmgtCmiEx/MVMXZFkDZrXXBOKwRD12dDrFCH6LAu0m1Px+irJN2ZMkS6GDpl+SWNNbujFicajg==",
+      "version": "15.0.12",
+      "resolved": "https://registry.npmjs.org/glob/-/glob-15.0.12.tgz",
+      "integrity": "sha512-Ahx4V6mD0SUirAdkdd/PyxUIsoO0GOJH2gdqqkd6/X/6dGVay2G64j9V3hcFMRFEhCPLdXE3UXjV6dmDaWfi6w==",
       "dev": true,
       "license": "BlueOak-1.0.0",
       "dependencies": {
-        "minimatch": "^11.0.12",
-        "path-scurry": "^4.1.0"
+        "minimatch": "^11.0.23",
+        "path-scurry": "^4.1.5"
       },
       "engines": {
         "node": "20 || >=22"
@@ -4469,14 +4520,14 @@
       }
     },
     "node_modules/rimraf/node_modules/minimatch": {
-      "version": "11.0.13",
-      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.13.tgz",
-      "integrity": "sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==",
+      "version": "11.0.23",
+      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.23.tgz",
+      "integrity": "sha512-WHiydKyU5ZyO/Oyu3Cvgzx/P6Gxh8B7Gef9f+AprkOKVyFkCFuxPxvf1zCG1RUiQ1XkKINqazRCtpQSWgAm4Hw==",
       "dev": true,
       "license": "BlueOak-1.0.0",
       "dependencies": {
-        "@isaacs/nonrecursive-glob-match": "^1.1.0",
-        "brace-expansion": "^5.0.12"
+        "@isaacs/nonrecursive-glob-match": "^1.1.11",
+        "brace-expansion": "^5.1.6"
       },
       "engines": {
         "node": "20 || >=22"
@@ -4486,9 +4537,9 @@
       }
     },
     "node_modules/rimraf/node_modules/path-scurry": {
-      "version": "4.1.2",
-      "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.2.tgz",
-      "integrity": "sha512-oq4e9nNEdqaaFQVKfx2agcXj8kQbUq0R3dHXYuI5vOUfDKgCamsNKqvpeEaCTJa2MkYSvsfH9s2RH0CSIzoBug==",
+      "version": "4.1.5",
+      "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.5.tgz",
+      "integrity": "sha512-yVN2n74Tx+DidAeKDI3u4qjpzNdlbCKQOYZD9pXJ1AD2FiT/ND3t6Mgvh+bMob/wmJMvY3W2dxHHA39EYmx0NA==",
       "dev": true,
       "license": "BlueOak-1.0.0",
       "engines": {
